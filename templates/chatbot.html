@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PlantCare AI Assistant</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .chatbot-page {
+            max-width: 1000px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .chatbot-header {
+            background: linear-gradient(135deg, #145c37, #26965d);
+            color: white;
+            padding: 25px;
+            border-radius: 16px 16px 0 0;
+        }
+
+        .chatbot-header h1 {
+            margin: 0 0 8px;
+        }
+
+        .chatbot-header p {
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        .chatbot-panel {
+            background: white;
+            border: 1px solid #e1e9e3;
+            border-radius: 0 0 16px 16px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+        }
+
+        .chatbot-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 16px 20px;
+            border-bottom: 1px solid #edf0ed;
+        }
+
+        .chatbot-toolbar select {
+            padding: 10px;
+            border: 1px solid #d8e1d9;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .chat-messages {
+            height: 430px;
+            overflow-y: auto;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: #f8fbf8;
+        }
+
+        .chat-message {
+            max-width: 82%;
+            padding: 13px 16px;
+            border-radius: 13px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .bot-message {
+            align-self: flex-start;
+            background: white;
+            border: 1px solid #e3ebe4;
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background: #e0f3e6;
+            color: #174d2c;
+        }
+
+        .chat-input-area {
+            padding: 18px;
+            border-top: 1px solid #edf0ed;
+        }
+
+        .chat-input-row {
+            display: flex;
+            gap: 9px;
+            align-items: center;
+        }
+
+        .chat-input-row textarea {
+            flex: 1;
+            min-width: 0;
+            min-height: 48px;
+            max-height: 120px;
+            resize: vertical;
+            padding: 13px;
+            border: 1px solid #d6e1d8;
+            border-radius: 10px;
+            font: inherit;
+        }
+
+        .chat-action {
+            border: none;
+            border-radius: 9px;
+            padding: 12px 15px;
+            cursor: pointer;
+            background: #21834d;
+            color: white;
+            font-weight: 600;
+        }
+
+        .chat-action.secondary {
+            background: #e8f3eb;
+            color: #17623a;
+        }
+
+        .chat-action:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .voice-status {
+            color: #637568;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .chatbot-suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 0 18px 18px;
+        }
+
+        .chatbot-suggestions button {
+            border: 1px solid #d5e6d9;
+            border-radius: 20px;
+            background: #f5faf6;
+            padding: 8px 12px;
+            cursor: pointer;
+            color: #23623b;
+        }
+
+        .chatbot-note {
+            font-size: 12px;
+            color: #68776c;
+            margin-top: 12px;
+        }
+
+        @media(max-width:600px) {
+            .chatbot-page {
+                padding: 10px;
+                margin: 15px auto;
+            }
+
+            .chat-messages {
+                height: 400px;
+            }
+
+            .chat-message {
+                max-width: 94%;
+            }
+
+            .chat-input-row {
+                flex-wrap: wrap;
+            }
+
+            .chat-input-row textarea {
+                flex-basis: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="chatbot-page">
+
+    <div class="chatbot-header">
+        <h1>🌱 PlantCare AI Assistant</h1>
+        <p>
+            Your intelligent assistant for plant health, soil,
+            diseases, pests and agricultural guidance.
+        </p>
+    </div>
+
+    <div class="chatbot-panel">
+
+        <div class="chatbot-toolbar">
+
+            <strong>Ask PlantCare AI</strong>
+
+            <select data-voice-language
+                    aria-label="Select language">
+
+                <option value="english">English</option>
+                <option value="kannada">ಕನ್ನಡ</option>
+                <option value="telugu">తెలుగు</option>
+                <option value="hindi">हिन्दी</option>
+                <option value="tamil">தமிழ்</option>
+
+            </select>
+
+        </div>
+
+        <div class="chat-messages" id="chatMessages"
+             aria-live="polite">
+
+            <div class="chat-message bot-message">
+                <strong>🌱 PlantCare AI</strong>
+                <p>
+                    Hello! Welcome to PlantCare AI.
+                    You can ask me about plant diseases, pests,
+                    soil health, fertilizers, irrigation,
+                    crop management and how to use this application.
+                </p>
+                <p>
+                    You can type your question or use the microphone.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="chatbot-suggestions">
+
+            <button type="button"
+                    data-suggestion="Why are my plant leaves turning yellow?">
+                🍃 Yellow leaves
+            </button>
+
+            <button type="button"
+                    data-suggestion="How can I improve soil fertility?">
+                🌱 Soil health
+            </button>
+
+            <button type="button"
+                    data-suggestion="How do I identify plant diseases?">
+                🔬 Plant diseases
+            </button>
+
+            <button type="button"
+                    data-suggestion="How do I use PlantCare AI?">
+                💻 Application help
+            </button>
+
+        </div>
+
+        <div class="chat-input-area">
+
+            <div class="chat-input-row">
+
+                <textarea
+                    id="chatInput"
+                    data-chat-input
+                    placeholder="Ask anything about plants, soil, pests or diseases..."
+                    aria-label="Your question"></textarea>
+
+                <button type="button"
+                        class="chat-action secondary"
+                        data-voice-start
+                        title="Start speaking">
+                    🎤
+                </button>
+
+                <button type="button"
+                        class="chat-action secondary"
+                        data-voice-stop
+                        disabled
+                        title="Stop listening">
+                    ⏹
+                </button>
+
+                <button type="button"
+                        class="chat-action"
+                        id="sendMessage">
+                    Send
+                </button>
+
+            </div>
+            <label style="display:block; margin-bottom:10px;">
+            <input type="checkbox" id="enableVoiceOutput">
+                🔊 Automatically speak chatbot answers
+            </label>
+            <div class="voice-status"
+                 data-voice-status>
+                Ready. Select a language and ask your question.
+            </div>
+
+            <p class="chatbot-note">
+                Agricultural guidance is informational.
+                Confirm important treatment decisions with a
+                qualified agricultural expert.
+            </p>
+
+        </div>
+
+    </div>
+
+    <p style="margin-top:18px;">
+        <a href="{{ url_for('index') }}">← Back to Dashboard</a>
+    </p>
+
+</div>
+
+<!-- Markdown formatting -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<!-- HTML sanitization for safe rendering -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.6/purify.min.js"></script>
+
+<!-- Existing JavaScript files -->
+<script src="{{ url_for('static', filename='js/voice.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+{% include 'chatbot_widget.html' %}
+</body>
+</html>

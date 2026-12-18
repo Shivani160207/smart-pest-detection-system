@@ -1,0 +1,397 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Review Tickets | PlantCare AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .ticket-page {
+            min-height: 100vh;
+            background: #f4f8f3;
+        }
+
+        .ticket-nav {
+            background: #ffffff;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e1eae2;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .ticket-brand {
+            color: #176b42;
+            font-size: 23px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .ticket-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .ticket-links a {
+            color: #405348;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .ticket-links a:hover {
+            color: #176b42;
+        }
+
+        .ticket-user {
+            color: #718078;
+            font-size: 14px;
+        }
+
+        .ticket-main {
+            width: 90%;
+            max-width: 1100px;
+            margin: 45px auto;
+        }
+
+        .ticket-heading {
+            margin-bottom: 30px;
+        }
+
+        .ticket-heading h1 {
+            color: #174b32;
+            font-size: 34px;
+            margin: 0 0 10px;
+        }
+
+        .ticket-heading p {
+            color: #718078;
+            margin: 0;
+            font-size: 15px;
+        }
+
+        .ticket-card {
+            background: #ffffff;
+            border: 1px solid #e1eae2;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.04);
+        }
+
+        .ticket-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .ticket-top h3 {
+            color: #20583a;
+            font-size: 19px;
+            margin: 0;
+        }
+
+        .ticket-status {
+            padding: 7px 15px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #fff1d6;
+            color: #9a6500;
+        }
+
+        .ticket-status.closed {
+            background: #e1f5e8;
+            color: #167044;
+        }
+
+        .ticket-details {
+            color: #58685e;
+            font-size: 14px;
+            line-height: 1.9;
+            margin: 18px 0;
+        }
+
+        .ticket-details b {
+            color: #263d30;
+        }
+
+        .ticket-btn {
+            display: inline-block;
+            background: #1d704c;
+            color: white !important;
+            text-decoration: none;
+            padding: 11px 21px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .ticket-btn:hover {
+            background: #154c37;
+            transform: translateY(-1px);
+        }
+
+        .ticket-response {
+            background: #f1f8f2;
+            border-left: 4px solid #1d704c;
+            padding: 15px 18px;
+            border-radius: 8px;
+            margin-top: 18px;
+            color: #405348;
+            line-height: 1.8;
+        }
+
+        .ticket-waiting {
+            color: #8a6b28;
+            background: #fff8e9;
+            padding: 13px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .ticket-empty {
+            background: white;
+            border: 1px solid #e1eae2;
+            border-radius: 16px;
+            text-align: center;
+            padding: 55px 20px;
+            color: #718078;
+        }
+
+        .ticket-empty .empty-icon {
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        .ticket-empty h2 {
+            color: #20583a;
+            font-size: 21px;
+        }
+
+        @media (max-width: 650px) {
+            .ticket-nav {
+                padding: 16px 5%;
+            }
+
+            .ticket-links {
+                gap: 14px;
+            }
+
+            .ticket-main {
+                width: 92%;
+                margin: 30px auto;
+            }
+
+            .ticket-heading h1 {
+                font-size: 27px;
+            }
+
+            .ticket-card {
+                padding: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body class="ticket-page">
+
+    <nav class="ticket-nav">
+
+        <a class="ticket-brand" href="/">
+            🌱 PlantCare AI
+        </a>
+
+        <div class="ticket-links">
+
+            {% if expert %}
+                <a href="{{ url_for('expert_dashboard') }}">
+                    Expert Dashboard
+                </a>
+                <a href="{{ url_for('expert_complaints') }}">Client Complaints</a>
+            {% else %}
+                <a href="/">Detection</a>
+
+                <a href="{{ url_for('client_tickets') }}">
+                    My Tickets
+                </a>
+                <a href="{{ url_for('raise_complaint') }}">Raise a Complaint</a>
+                <a href="{{ url_for('my_complaints') }}">
+                    My Complaints
+            </a>
+                
+            {% endif %}
+
+            <span class="ticket-user">
+                Welcome, {{ session.get('user_name', 'User') }}
+            </span>
+
+            <a href="{{ url_for('logout') }}">
+                Logout
+            </a>
+
+        </div>
+    </nav>
+
+
+    <main class="ticket-main">
+
+        <header class="ticket-heading">
+
+            <h1>
+                {{ 'Expert Review Dashboard' if expert else 'My Review Tickets' }}
+            </h1>
+
+            <p>
+                {% if expert %}
+                    Review uncertain predictions and provide reliable
+                    agricultural guidance to clients.
+                {% else %}
+                    Track your plant disease and pest detection reviews
+                    and expert recommendations.
+                {% endif %}
+            </p>
+
+        </header>
+
+
+        {% if not tickets %}
+
+            <section class="ticket-empty">
+
+                <div class="empty-icon">📋</div>
+
+                <h2>No Review Tickets Yet</h2>
+
+                {% if expert %}
+                    <p>
+                        There are currently no pending client requests.
+                        New tickets will appear here when a prediction
+                        requires expert review.
+                    </p>
+                {% else %}
+                    <p>
+                        You haven't created any expert review requests yet.
+                        Your low-confidence predictions will appear here.
+                    </p>
+
+                    <a href="/" class="ticket-btn">
+                        Start Plant Detection
+                    </a>
+                {% endif %}
+
+            </section>
+
+        {% endif %}
+
+
+        {% for ticket in tickets %}
+
+            <section class="ticket-card">
+
+                <div class="ticket-top">
+
+                    <h3>
+                        Ticket #{{ ticket['id'] }}
+                        — {{ ticket['predicted_label'] }}
+                    </h3>
+
+                    <span class="ticket-status
+                        {{ 'closed' if ticket['status'] == 'Closed' else '' }}">
+                        {{ ticket['status'] }}
+                    </span>
+
+                </div>
+
+
+                <div class="ticket-details">
+
+                    <b>Detection type:</b>
+                    {{ ticket['prediction_type'] }}
+
+                    <br>
+
+                    <b>Model confidence:</b>
+                    {{ '%.2f'|format(ticket['confidence']) }}%
+
+                    {% if ticket['crop'] %}
+                        <br>
+                        <b>Crop:</b> {{ ticket['crop'] }}
+                    {% endif %}
+
+                    {% if expert %}
+                        <br>
+                        <b>Client:</b> {{ ticket['client_name'] }}
+
+                        <br>
+                        <b>Email:</b> {{ ticket['client_email'] }}
+                    {% endif %}
+
+                </div>
+
+
+                {% if expert %}
+
+                    <a class="ticket-btn"
+                       href="{{ url_for('expert_ticket', ticket_id=ticket['id']) }}">
+                        Review This Ticket →
+                    </a>
+
+                {% else %}
+
+                    {% if ticket['expert_response'] %}
+
+                        <div class="ticket-response">
+
+                            <b>Expert Response</b>
+
+                            <p>
+                                {{ ticket['expert_response'] }}
+                            </p>
+
+                            <b>Recommended Treatment</b>
+
+                            <p>
+                                {{ ticket['treatment'] or 'Not provided' }}
+                            </p>
+
+                            <b>Prevention Advice</b>
+
+                            <p>
+                                {{ ticket['prevention'] or 'Not provided' }}
+                            </p>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="ticket-waiting">
+                            ⏳ Waiting for an agricultural expert
+                            to review this result.
+                        </div>
+
+                    {% endif %}
+
+                {% endif %}
+
+            </section>
+
+        {% endfor %}
+
+    </main>
+{% include 'chatbot_widget.html' %}
+</body>
+</html>

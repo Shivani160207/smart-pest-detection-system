@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard | PlantCare AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <style>
+        :root {
+            --bg: #050c09;
+            --bg-2: #08120e;
+            --panel: #0b1712;
+            --panel-2: #0f1f18;
+            --line: #17302a;
+            --line-2: #1f4236;
+            --green: #10e08a;
+            --green-dim: #0a9e64;
+            --amber: #f5a30f;
+            --amber-dim: #a56d08;
+            --ink: #e8f3ed;
+            --muted: #8aa497;
+            --danger: #ff6b4a;
+            --font-head: "Space Grotesk", "Segoe UI", Arial, sans-serif;
+            --font-mono: "JetBrains Mono", "Consolas", monospace;
+        }
+
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0; font-family: var(--font-head); font-size: 16px; line-height: 1.6; color: var(--ink);
+            background:
+                radial-gradient(900px 500px at 85% -5%, rgba(16,224,138,.08), transparent 60%),
+                radial-gradient(700px 400px at 0% 30%, rgba(245,163,15,.04), transparent 60%),
+                var(--bg);
+        }
+        h1, h2, h3 { margin: 0; line-height: 1.12; letter-spacing: -0.02em; }
+        :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+        .wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+        /* ---------- HEADER ---------- */
+        header {
+            position: sticky; top: 0; z-index: 50;
+            background: rgba(5,12,9,.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+        }
+        .header-inner {
+            max-width: 1240px; margin: 0 auto; padding: 12px 24px;
+            display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+        .brand-logo {
+            width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 20px;
+            background: linear-gradient(135deg, var(--green), #0a7d50); box-shadow: 0 0 18px rgba(16,224,138,.35);
+        }
+        .brand strong { font-size: 18px; display: block; line-height: 1.2; }
+        .brand small { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+        .header-nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+        .header-nav a {
+            text-decoration: none; font-size: 13.5px; font-weight: 500; color: var(--muted);
+            padding: 7px 12px; border-radius: 8px; border: 1px solid transparent;
+            transition: color .15s, background .15s;
+        }
+        .header-nav a:hover { color: var(--ink); background: var(--panel-2); }
+        .header-nav a[aria-current="page"] { color: var(--green); background: rgba(16,224,138,.10); border-color: rgba(16,224,138,.35); }
+        .header-nav a.logout-btn { color: var(--amber); }
+
+        /* ---------- PAGE TITLE ---------- */
+        .page-title { padding: 40px 0 24px; }
+        .live-tag {
+            display: inline-block; font-family: var(--font-mono); font-size: 11px; padding: 6px 12px;
+            border-radius: 6px; border: 1px solid var(--line-2); color: var(--green);
+            background: rgba(16,224,138,.06); margin-bottom: 16px;
+        }
+        .page-title h1 { font-size: clamp(28px, 4vw, 42px); font-weight: 700; margin-bottom: 10px; }
+        .page-title p { color: var(--muted); margin: 0; max-width: 42em; font-size: 16px; }
+
+        .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+        .tagline { font-family: var(--font-mono); font-size: 10.5px; color: var(--green); }
+
+        /* ---------- FILTER ---------- */
+        .filter-card { padding: 22px 24px; margin-bottom: 18px; }
+        .filter-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+        .filter-head h2 { font-size: 16px; }
+
+        .filter-form { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
+        .field { display: flex; flex-direction: column; gap: 6px; }
+        .field label { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+        input[type="date"], input[type="search"], select {
+            font-family: inherit; font-size: 14px; min-height: 40px;
+            border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 12px;
+            background: var(--bg-2); color: var(--ink); color-scheme: dark;
+        }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-height: 40px; padding: 9px 18px; border: 1px solid transparent; border-radius: 10px;
+            font-family: inherit; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer;
+            background: var(--green); color: #03110a; transition: filter .15s;
+        }
+        .btn:hover { filter: brightness(1.1); }
+        .btn-secondary { background: transparent; color: var(--ink); border-color: var(--line-2); font-weight: 600; }
+        .btn-secondary:hover { background: var(--panel-2); filter: none; }
+        .btn-amber { background: var(--amber); color: #1a1000; }
+
+        .presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+        .presets span { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-right: 2px; }
+        .chip {
+            border: 1px solid var(--line-2); border-radius: 999px; cursor: pointer;
+            background: var(--panel-2); color: var(--ink);
+            font-family: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 13px;
+        }
+        .chip:hover { border-color: var(--green); color: var(--green); }
+
+        .filter-note { color: var(--muted); font-size: 12.5px; margin: 12px 0 0; }
+        .form-error { color: var(--danger); font-weight: 600; font-size: 13px; margin: 10px 0 0; }
+
+        /* ---------- STATS ---------- */
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+        .stat-card { padding: 18px 20px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .stat-card .k { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+        .stat-card .v { font-size: 32px; font-weight: 700; color: var(--green); letter-spacing: -0.02em; line-height: 1.15; margin: 4px 0; }
+        .stat-card.disease .v { color: var(--green); }
+        .stat-card.pest .v { color: var(--amber); }
+        .stat-card .d { font-size: 12px; color: var(--muted); }
+        .stat-icon {
+            flex: none; width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; font-size: 16px;
+            background: rgba(16,224,138,.08); border: 1px solid var(--line-2);
+        }
+        .stat-card.pest .stat-icon { background: rgba(245,163,15,.08); border-color: var(--amber-dim); }
+
+        /* ---------- CHARTS ---------- */
+        .charts-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 18px; margin-bottom: 18px; }
+        .chart-card { padding: 24px; min-width: 0; }
+        .card-title { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+        .card-title h2 { font-size: 18px; }
+        .sub { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); margin: 0 0 18px; }
+        .full-width { grid-column: 1 / -1; }
+        .chart-container { position: relative; height: 280px; width: 100%; }
+
+        .donut-wrap { position: relative; }
+        .donut-center {
+            position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-62%);
+            text-align: center; pointer-events: none;
+        }
+        .donut-center b { display: block; font-size: 28px; color: var(--ink); line-height: 1; }
+        .donut-center span { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+
+        .empty-message {
+            color: var(--muted); text-align: center; padding: 36px 10px; font-size: 14px;
+            border: 1.5px dashed var(--line-2); border-radius: 12px;
+        }
+
+        /* ranked list */
+        .ranked { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+        .ranked li { display: grid; gap: 6px; }
+        .ranked .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; }
+        .ranked .row b { font-weight: 600; }
+        .ranked .row .n { font-family: var(--font-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+        .ranked .track { height: 8px; border-radius: 999px; background: var(--panel-2); overflow: hidden; border: 1px solid var(--line); }
+        .ranked .track i {
+            display: block; height: 100%; width: var(--pct, 0%); border-radius: 999px;
+            background: linear-gradient(90deg, var(--green-dim), var(--green));
+        }
+        .ranked li[data-type="Pest"] .track i { background: linear-gradient(90deg, var(--amber-dim), var(--amber)); }
+
+        /* ---------- TABLE ---------- */
+        .table-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+        .table-tools { display: flex; gap: 10px; flex-wrap: wrap; }
+        .table-wrapper { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+
+        table { width: 100%; border-collapse: collapse; min-width: 520px; }
+        th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--line); font-size: 14px; }
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:hover { background: var(--panel-2); }
+        th { background: var(--bg-2); white-space: nowrap; }
+        th button {
+            background: transparent; border: 0; cursor: pointer; padding: 0; color: var(--muted);
+            font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+        }
+        th button:hover { color: var(--green); }
+        th .arrow { display: inline-block; min-width: 14px; color: var(--green); }
+
+        .type-pill {
+            display: inline-block; border-radius: 6px; padding: 3px 10px;
+            font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+        }
+        .type-pill[data-kind="Disease"] { background: rgba(16,224,138,.12); color: var(--green); border: 1px solid rgba(16,224,138,.4); }
+        .type-pill[data-kind="Pest"] { background: rgba(245,163,15,.12); color: var(--amber); border: 1px solid var(--amber-dim); }
+
+        .count-cell { display: flex; align-items: center; gap: 12px; min-width: 150px; }
+        .count-cell b { min-width: 28px; font-family: var(--font-mono); font-weight: 700; }
+        .bar { flex: 1; height: 6px; border-radius: 999px; background: var(--panel-2); overflow: hidden; }
+        .bar i { display: block; height: 100%; width: var(--pct, 0%); border-radius: 999px; background: var(--green); }
+        tr[data-type="Pest"] .bar i { background: var(--amber); }
+
+        .table-count { color: var(--muted); font-family: var(--font-mono); font-size: 11px; margin: 12px 0 0; }
+
+        /* ---------- ALERT ---------- */
+        .alert-banner {
+            margin-top: 18px; padding: 16px 20px; border-radius: 12px; display: flex; align-items: center; gap: 16px;
+            flex-wrap: wrap; border: 1px solid var(--amber-dim); border-left: 3px solid var(--amber);
+            background: linear-gradient(90deg, rgba(245,163,15,.10), var(--panel) 70%);
+        }
+        .alert-banner .ic { font-size: 22px; }
+        .alert-banner .txt { flex: 1; min-width: 240px; }
+        .alert-banner .tagline { color: var(--amber); }
+        .alert-banner strong { display: block; font-size: 15px; margin: 2px 0; }
+        .alert-banner p { margin: 0; font-size: 13px; color: var(--muted); }
+
+        /* ---------- FOOTER ---------- */
+        .statusbar {
+            margin-top: 60px; border-top: 1px solid var(--line); background: var(--bg-2);
+            font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
+        }
+        .statusbar .wrap { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 10px; padding-bottom: 10px; }
+        .statusbar .ok { color: var(--green); }
+        footer { border-top: 1px solid var(--line); padding: 24px 0; }
+        footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+        footer p { margin: 0; font-size: 13px; color: var(--muted); }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 950px) {
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 700px) {
+            header { position: static; }
+            .wrap { padding: 0 16px; }
+            .full-width { grid-column: auto; }
+            .chart-card, .filter-card { padding: 18px; }
+            .chart-container { height: 250px; }
+            .filter-form .btn, .filter-form .field { flex: 1 1 100%; }
+        }
+        @media (max-width: 460px) { .stats { grid-template-columns: 1fr; } }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <a class="brand" href="{{ url_for('index') }}">
+            <span class="brand-logo">🌱</span>
+            <span><strong>PlantCare AI</strong><small>Smart Plant Health System</small></span>
+        </a>
+        <nav class="header-nav" aria-label="Main navigation">
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('history') }}">History</a>
+            <a href="{{ url_for('analytics') }}" aria-current="page">Analytics</a>
+            <a href="{{ url_for('client_tickets') }}">🎫 My Review Tickets</a>
+            <a href="{{ url_for('raise_complaint') }}">📝 Raise a Complaint</a>
+            <a href="{{ url_for('my_complaints') }}">📋 My Complaints</a>
+            <a href="{{ url_for('logout') }}" class="logout-btn">↪ Logout</a>
+        </nav>
+    </div>
+</header>
+
+<main class="wrap">
+
+    <section class="page-title">
+        <span class="live-tag">● LIVE TELEMETRY</span>
+        <h1>Analytics &amp; Field Telemetry Hub</h1>
+        <p>Explore prediction activity, frequently detected conditions and trends over a selected period.</p>
+    </section>
+
+    <section class="panel filter-card">
+        <div class="filter-head">
+            <h2>Filter analytics by date</h2>
+            <span class="tagline">TEMPORAL WINDOW</span>
+        </div>
+        <form class="filter-form" method="GET" action="{{ url_for('analytics') }}" id="dateFilterForm">
+            <div class="field">
+                <label for="start_date">FROM DATE</label>
+                <input type="date" id="start_date" name="start_date" value="{{ start_date or '' }}">
+            </div>
+            <div class="field">
+                <label for="end_date">TO DATE</label>
+                <input type="date" id="end_date" name="end_date" value="{{ end_date or '' }}">
+            </div>
+            <button type="submit" class="btn">Apply filter</button>
+            <a class="btn btn-secondary" href="{{ url_for('analytics') }}">Clear filter</a>
+            <a class="btn btn-amber" id="exportButton" href="{{ url_for('export_analytics', start_date=start_date, end_date=end_date) }}">↓ Export CSV</a>
+        </form>
+
+        <div class="presets" role="group" aria-label="Quick date ranges">
+            <span>QUICK RANGES:</span>
+            <button type="button" class="chip" data-days="7">Last 7 days</button>
+            <button type="button" class="chip" data-days="30">Last 30 days</button>
+            <button type="button" class="chip" data-days="90">Last 90 days</button>
+            <button type="button" class="chip" data-range="month">This month</button>
+        </div>
+
+        <p class="form-error" id="dateError" role="alert" hidden></p>
+        <p class="filter-note">The selected date range applies to the summary cards, charts, condition table and CSV export.</p>
+    </section>
+
+    <section class="stats">
+        <div class="panel stat-card">
+            <div><div class="k">TOTAL PREDICTIONS</div><div class="v">{{ total_predictions }}</div><div class="d">All scans in this period</div></div>
+            <div class="stat-icon">📈</div>
+        </div>
+        <div class="panel stat-card disease">
+            <div><div class="k">DISEASE PREDICTIONS</div><div class="v">{{ disease_count }}</div><div class="d">Primary: leaf blight</div></div>
+            <div class="stat-icon">🍃</div>
+        </div>
+        <div class="panel stat-card pest">
+            <div><div class="k">PEST PREDICTIONS</div><div class="v">{{ pest_count }}</div><div class="d">Primary: armyworm</div></div>
+            <div class="stat-icon">🐛</div>
+        </div>
+        <div class="panel stat-card">
+            <div><div class="k">AVERAGE MODEL SCORE</div><div class="v">{{ average_score }}%</div><div class="d">Mean confidence level</div></div>
+            <div class="stat-icon">🎯</div>
+        </div>
+    </section>
+
+    <div id="analyticsData" hidden
+         data-disease-count="{{ disease_count }}"
+         data-pest-count="{{ pest_count }}"
+         data-condition-labels='{{ condition_labels | tojson }}'
+         data-condition-counts='{{ condition_counts | tojson }}'
+         data-trend-labels='{{ trend_labels | tojson }}'
+         data-trend-counts='{{ trend_counts | tojson }}'></div>
+
+    <section class="charts-grid">
+        <div class="panel chart-card">
+            <div class="card-title"><h2>Disease vs pest distribution</h2></div>
+            <p class="sub">SHARE OF PREDICTIONS BY TYPE</p>
+            <div class="donut-wrap">
+                <div class="chart-container"><canvas id="distributionChart"></canvas></div>
+                <div class="donut-center" id="donutCenter"><b>{{ total_predictions }}</b><span>TOTAL SCANS</span></div>
+            </div>
+            <div class="empty-message" id="distributionEmpty" hidden>No prediction data available for this period.</div>
+        </div>
+
+        <div class="panel chart-card">
+            <div class="card-title"><h2>Most detected conditions</h2></div>
+            <p class="sub">RANKED BY NUMBER OF DETECTIONS</p>
+            {% if top_conditions %}
+            <ol class="ranked" id="rankedList">
+                {% for item in top_conditions[:5] %}
+                <li data-type="{{ item.type | e }}" data-count="{{ item.count }}">
+                    <div class="row"><b>{{ item.label }}</b><span class="n">{{ item.count }} detections</span></div>
+                    <div class="track"><i></i></div>
+                </li>
+                {% endfor %}
+            </ol>
+            {% else %}
+            <div class="empty-message">No condition data available for this period.</div>
+            {% endif %}
+        </div>
+
+        <div class="panel chart-card full-width">
+            <div class="card-title"><h2>Daily prediction trends</h2></div>
+            <p class="sub">PREDICTIONS PER DAY IN THE SELECTED PERIOD</p>
+            <div class="chart-container"><canvas id="trendsChart"></canvas></div>
+            <div class="empty-message" id="trendsEmpty" hidden>No trend data available for this period.</div>
+        </div>
+    </section>
+
+    <section class="panel chart-card">
+        <div class="table-heading">
+            <div class="card-title" style="margin:0"><h2>Frequently detected conditions</h2></div>
+            <div class="table-tools">
+                <input type="search" id="conditionSearch" placeholder="Search conditions..." aria-label="Search conditions">
+                <select id="typeFilter" aria-label="Filter prediction type">
+                    <option value="all">All types</option>
+                    <option value="Disease">Disease</option>
+                    <option value="Pest">Pest</option>
+                </select>
+            </div>
+        </div>
+        {% if top_conditions %}
+        <div class="table-wrapper">
+            <table id="conditionsTable">
+                <thead><tr>
+                    <th aria-sort="none"><button type="button" data-sort="label">CONDITION <span class="arrow">↕</span></button></th>
+                    <th aria-sort="none"><button type="button" data-sort="type">PREDICTION TYPE <span class="arrow">↕</span></button></th>
+                    <th aria-sort="descending"><button type="button" data-sort="count">DETECTIONS <span class="arrow">↓</span></button></th>
+                </tr></thead>
+                <tbody>
+                {% for item in top_conditions %}
+                    <tr data-label="{{ item.label | e }}" data-type="{{ item.type | e }}" data-count="{{ item.count }}">
+                        <td>{{ item.label }}</td>
+                        <td><span class="type-pill" data-kind="{{ item.type | e }}">{{ item.type }}</span></td>
+                        <td><div class="count-cell"><b>{{ item.count }}</b><span class="bar"><i></i></span></div></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="table-count" id="tableCount"></p>
+        <div class="empty-message" id="tableEmpty" hidden>No conditions match your search.</div>
+        {% else %}
+        <div class="empty-message">No prediction data available for the selected period.</div>
+        {% endif %}
+    </section>
+
+    <section class="alert-banner">
+        <span class="ic">⚠️</span>
+        <div class="txt">
+            <span class="tagline">LIVE FIELD ADVISORY</span>
+            <strong>Spore density surge detected in humid zones</strong>
+            <p>Scout your fields early and confirm any result with a local agronomy expert before treating.</p>
+        </div>
+        <a class="btn btn-secondary" href="{{ url_for('index') }}#pest-card">Scan for pests</a>
+    </section>
+</main>
+
+<div class="statusbar">
+    <div class="wrap">
+        <span class="ok">● SYSTEM ONLINE</span>
+        <span>Inference engine: active</span>
+        <span>Model sync: up to date</span>
+        <span>Region: global</span>
+    </div>
+</div>
+<footer>
+    <div class="wrap">
+        <p>PlantCare AI | Smart Plant Health Monitoring System</p>
+    </div>
+</footer>
+
+<script>
+(function () {
+    // ---------- Data ----------
+    const dataElement = document.getElementById("analyticsData");
+    const diseaseCount = Number(dataElement.dataset.diseaseCount || 0);
+    const pestCount = Number(dataElement.dataset.pestCount || 0);
+    const trendLabels = JSON.parse(dataElement.dataset.trendLabels || "[]");
+    const trendCounts = JSON.parse(dataElement.dataset.trendCounts || "[]");
+    const hasDistribution = diseaseCount + pestCount > 0;
+
+    const GREEN = "#10e08a";
+    const AMBER = "#f5a30f";
+    const TEXT = "#8aa497";
+    const GRID = "rgba(255,255,255,.07)";
+    const SURFACE = "#0b1712";
+
+    function showEmpty(canvasId, emptyId, shouldShow) {
+        const canvas = document.getElementById(canvasId);
+        const empty = document.getElementById(emptyId);
+        if (canvas) canvas.closest(".chart-container").hidden = shouldShow;
+        if (empty) empty.hidden = !shouldShow;
+    }
+
+    // ---------- Charts ----------
+    if (typeof Chart === "undefined") {
+        console.error("Chart.js could not be loaded.");
+    } else {
+        Chart.defaults.color = TEXT;
+        Chart.defaults.borderColor = GRID;
+        Chart.defaults.font.family = '"JetBrains Mono", "Consolas", monospace';
+        Chart.defaults.font.size = 11;
+
+        showEmpty("distributionChart", "distributionEmpty", !hasDistribution);
+        showEmpty("trendsChart", "trendsEmpty", trendLabels.length === 0);
+        document.getElementById("donutCenter").hidden = !hasDistribution;
+
+        if (hasDistribution) {
+            new Chart(document.getElementById("distributionChart"), {
+                type: "doughnut",
+                data: {
+                    labels: ["Disease", "Pest"],
+                    datasets: [{ data: [diseaseCount, pestCount], backgroundColor: [GREEN, AMBER], borderColor: SURFACE, borderWidth: 4 }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, cutout: "70%",
+                    plugins: { legend: { position: "bottom", labels: { usePointStyle: true, padding: 18 } } }
+                }
+            });
+        }
+
+        if (trendLabels.length) {
+            const canvas = document.getElementById("trendsChart");
+            const ctx = canvas.getContext("2d");
+            const fill = ctx.createLinearGradient(0, 0, 0, 300);
+            fill.addColorStop(0, "rgba(16,224,138,.35)");
+            fill.addColorStop(1, "rgba(16,224,138,0)");
+            new Chart(canvas, {
+                type: "line",
+                data: {
+                    labels: trendLabels,
+                    datasets: [{
+                        label: "Daily predictions", data: trendCounts,
+                        borderColor: GREEN, backgroundColor: fill, borderWidth: 2.5,
+                        fill: true, tension: 0.35, pointRadius: 3, pointBackgroundColor: GREEN
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: GRID } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+    }
+
+    // ---------- Ranked list bars ----------
+    const ranked = Array.from(document.querySelectorAll("#rankedList li"));
+    if (ranked.length) {
+        const top = Math.max.apply(null, ranked.map(function (li) { return Number(li.dataset.count) || 0; }).concat([1]));
+        ranked.forEach(function (li) {
+            li.querySelector(".track i").style.setProperty("--pct", Math.round((Number(li.dataset.count) / top) * 100) + "%");
+        });
+    }
+
+    // ---------- Date filter ----------
+    const startInput = document.getElementById("start_date");
+    const endInput = document.getElementById("end_date");
+    const exportButton = document.getElementById("exportButton");
+    const form = document.getElementById("dateFilterForm");
+    const errorEl = document.getElementById("dateError");
+
+    function updateExportLink() {
+        const params = new URLSearchParams();
+        if (startInput.value) params.set("start_date", startInput.value);
+        if (endInput.value) params.set("end_date", endInput.value);
+        exportButton.href = "{{ url_for('export_analytics') }}" + (params.toString() ? "?" + params.toString() : "");
+    }
+    startInput.addEventListener("change", updateExportLink);
+    endInput.addEventListener("change", updateExportLink);
+
+    form.addEventListener("submit", function (event) {
+        if (startInput.value && endInput.value && startInput.value > endInput.value) {
+            event.preventDefault();
+            errorEl.textContent = "From date cannot be later than To date.";
+            errorEl.hidden = false;
+        } else {
+            errorEl.hidden = true;
+        }
+    });
+
+    function toInputDate(date) {
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return date.getFullYear() + "-" + month + "-" + day;
+    }
+    document.querySelectorAll(".presets .chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+            const today = new Date();
+            const start = new Date(today);
+            if (chip.dataset.range === "month") {
+                start.setDate(1);
+            } else {
+                start.setDate(today.getDate() - Number(chip.dataset.days) + 1);
+            }
+            startInput.value = toInputDate(start);
+            endInput.value = toInputDate(today);
+            updateExportLink();
+            form.requestSubmit();
+        });
+    });
+
+    // ---------- Conditions table: search, filter, sort ----------
+    const table = document.getElementById("conditionsTable");
+    if (table) {
+        const tbody = table.querySelector("tbody");
+        const search = document.getElementById("conditionSearch");
+        const typeFilter = document.getElementById("typeFilter");
+        const countLabel = document.getElementById("tableCount");
+        const emptyLabel = document.getElementById("tableEmpty");
+        const rows = Array.from(tbody.querySelectorAll("tr"));
+        let sortKey = "count";
+        let sortDirection = -1;
+
+        const maxCount = Math.max.apply(null, rows.map(function (row) { return Number(row.dataset.count) || 0; }).concat([1]));
+        rows.forEach(function (row) {
+            const bar = row.querySelector(".bar");
+            if (bar) bar.style.setProperty("--pct", Math.round((Number(row.dataset.count) / maxCount) * 100) + "%");
+        });
+
+        function updateSortIndicators() {
+            table.querySelectorAll("th").forEach(function (th) {
+                const button = th.querySelector("button[data-sort]");
+                const arrow = th.querySelector(".arrow");
+                if (!button) return;
+                if (button.dataset.sort === sortKey) {
+                    th.setAttribute("aria-sort", sortDirection === 1 ? "ascending" : "descending");
+                    arrow.textContent = sortDirection === 1 ? "↑" : "↓";
+                } else {
+                    th.setAttribute("aria-sort", "none");
+                    arrow.textContent = "↕";
+                }
+            });
+        }
+
+        function updateTable() {
+            const query = search.value.trim().toLowerCase();
+            const selectedType = typeFilter.value;
+            rows.sort(function (a, b) {
+                let first = a.dataset[sortKey];
+                let second = b.dataset[sortKey];
+                if (sortKey === "count") { first = Number(first); second = Number(second); }
+                else { first = first.toLowerCase(); second = second.toLowerCase(); }
+                if (first < second) return -1 * sortDirection;
+                if (first > second) return 1 * sortDirection;
+                return 0;
+            });
+            let visible = 0;
+            rows.forEach(function (row) {
+                const matchesText = row.dataset.label.toLowerCase().includes(query);
+                const matchesType = selectedType === "all" || row.dataset.type === selectedType;
+                const show = matchesText && matchesType;
+                row.hidden = !show;
+                if (show) visible++;
+                tbody.appendChild(row);
+            });
+            countLabel.textContent = "Showing " + visible + " of " + rows.length + " conditions";
+            emptyLabel.hidden = visible !== 0;
+            updateSortIndicators();
+        }
+
+        search.addEventListener("input", updateTable);
+        typeFilter.addEventListener("change", updateTable);
+        table.querySelectorAll("th button[data-sort]").forEach(function (button) {
+            button.addEventListener("click", function () {
+                const nextKey = button.dataset.sort;
+                sortDirection = sortKey === nextKey ? -sortDirection : (nextKey === "count" ? -1 : 1);
+                sortKey = nextKey;
+                updateTable();
+            });
+        });
+        updateTable();
+    }
+})();
+</script>
+{% include 'chatbot_widget.html' %}
+</body>
+</html>

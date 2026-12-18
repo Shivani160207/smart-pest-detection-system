@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Details | PlantCare AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        try {
+            var pcTheme = localStorage.getItem('pc-theme');
+            if (!pcTheme && window.matchMedia('(prefers-color-scheme: dark)').matches) pcTheme = 'dark';
+            if (pcTheme) document.documentElement.setAttribute('data-theme', pcTheme);
+        } catch (e) {}
+    </script>
+
+    <style>
+        :root {
+            --forest: #123a2b;
+            --forest-2: #1b5a41;
+            --leaf: #2f8f5b;
+            --mint: #e7f1e8;
+            --paper: #f5f8f4;
+            --surface: #ffffff;
+            --ink: #1e2f25;
+            --head: #123a2b;
+            --muted: #5d6e63;
+            --line: #d3dfd5;
+            --sun: #e3a21a;
+            --blue: #3985cc;
+            --amber: #d98c14;
+            --danger: #b3261e;
+            --danger-bg: #fdecea;
+            --soft: #f3f8f3;
+            --pill-disease-bg: #e1eefa;
+            --pill-disease-text: #1f5a96;
+            --pill-pest-bg: #fbeed4;
+            --pill-pest-text: #8a5a00;
+            --font-head: "Bricolage Grotesque", "Segoe UI", Arial, sans-serif;
+            --font-body: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+        }
+
+        [data-theme="dark"] {
+            --paper: #0d1913;
+            --surface: #15251c;
+            --ink: #e4efe8;
+            --head: #8fd6ac;
+            --muted: #9db4a5;
+            --line: #2a4234;
+            --mint: #1d3a2b;
+            --blue: #6fb0ee;
+            --amber: #f0b24a;
+            --danger: #ff8f86;
+            --danger-bg: #3a1a18;
+            --soft: #112119;
+            --pill-disease-bg: #1b3350;
+            --pill-disease-text: #9cc9f5;
+            --pill-pest-bg: #3b2e12;
+            --pill-pest-text: #f1c75b;
+            color-scheme: dark;
+        }
+
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+
+        body {
+            margin: 0;
+            font-family: var(--font-body);
+            font-size: 16px;
+            line-height: 1.6;
+            background: var(--paper);
+            color: var(--ink);
+        }
+
+        h1, h2, h3 { font-family: var(--font-head); line-height: 1.15; margin: 0; }
+        :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+
+        /* ---------- HEADER ---------- */
+        header {
+            background: var(--forest);
+            color: #ffffff;
+            padding: 14px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .brand { color: #ffffff; text-decoration: none; font-family: var(--font-head); font-size: 24px; font-weight: 700; letter-spacing: -0.01em; }
+
+        .header-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .header-nav a {
+            color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600;
+            padding: 8px 14px; border-radius: 8px;
+        }
+        .header-nav a:hover { background: rgba(255,255,255,.14); }
+        .header-nav a[aria-current="page"] { background: rgba(255,255,255,.2); }
+
+        .theme-toggle {
+            border: 1px solid rgba(255,255,255,.25); border-radius: 8px; cursor: pointer;
+            background: rgba(255,255,255,.12); color: #ffffff;
+            padding: 8px 12px; font-size: 16px; line-height: 1;
+        }
+        .theme-toggle:hover { background: rgba(255,255,255,.22); }
+
+        /* ---------- PAGE BAND ---------- */
+        .page-hero { background: var(--forest); padding: 36px 6% 96px; }
+        .page-hero-inner {
+            max-width: 1120px; margin: 0 auto;
+            display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;
+        }
+        .page-hero h1 { color: #ffffff; font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.02em; margin-bottom: 8px; }
+        .page-hero p { color: #d3e6da; margin: 0; max-width: 40em; font-size: 17px; }
+        .record-id {
+            background: rgba(255,255,255,.14); color: #ffffff; font-weight: 600;
+            padding: 8px 16px; border-radius: 999px; font-size: 15px; white-space: nowrap;
+        }
+
+        .container { width: 92%; max-width: 1120px; margin: -64px auto 50px; position: relative; }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            box-shadow: 0 14px 32px rgba(18,58,43,.12);
+            padding: 30px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+            gap: 34px;
+            align-items: start;
+        }
+
+        .section-title { color: var(--head); font-size: 20px; margin-bottom: 16px; }
+
+        /* ---------- IMAGE ---------- */
+        .image-frame {
+            position: relative;
+            min-height: 300px;
+            display: flex; justify-content: center; align-items: center;
+            padding: 12px;
+            background: var(--soft);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+        .image-frame img {
+            display: block; width: 100%; max-height: 440px;
+            object-fit: contain; border-radius: 8px;
+        }
+        .zoom-btn {
+            position: absolute; right: 14px; bottom: 14px;
+            border: 0; cursor: pointer; border-radius: 8px;
+            background: rgba(18,58,43,.88); color: #ffffff;
+            padding: 8px 12px; font: inherit; font-size: 14px; font-weight: 600;
+        }
+        .zoom-btn:hover { background: var(--forest); }
+        .image-frame img.zoomable { cursor: zoom-in; }
+
+        .image-placeholder {
+            width: 100%; min-height: 275px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            gap: 6px; text-align: center; color: var(--muted); padding: 25px;
+        }
+        .image-placeholder p { margin: 0; }
+        .placeholder-icon { font-size: 40px; }
+        .image-caption { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
+
+        /* ---------- RESULT ---------- */
+        .result-head { display: flex; align-items: center; gap: 22px; margin-bottom: 22px; }
+
+        .ring {
+            --p: 0;
+            --ring: var(--leaf);
+            flex: none; width: 118px; height: 118px; border-radius: 50%;
+            display: grid; place-items: center;
+            background: conic-gradient(var(--ring) calc(var(--p) * 1%), var(--line) 0);
+        }
+        .ring[data-kind="Disease"] { --ring: var(--blue); }
+        .ring[data-kind="Pest"] { --ring: var(--amber); }
+        .ring-inner {
+            width: 94px; height: 94px; border-radius: 50%; background: var(--surface);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .ring-inner b { font-family: var(--font-head); font-size: 22px; line-height: 1.1; }
+        .ring-inner small { color: var(--muted); font-size: 12px; }
+
+        .result-label { color: var(--muted); font-size: 14px; margin: 8px 0 2px; }
+        .result-name { font-family: var(--font-head); font-size: 26px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+
+        .type-pill { display: inline-block; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600; }
+        .type-pill[data-kind="Disease"] { background: var(--pill-disease-bg); color: var(--pill-disease-text); }
+        .type-pill[data-kind="Pest"] { background: var(--pill-pest-bg); color: var(--pill-pest-text); }
+
+        .info-list { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 0; }
+        .info-item {
+            display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+            padding: 12px 16px; border-bottom: 1px solid var(--line);
+        }
+        .info-item:last-child { border-bottom: 0; }
+        .info-item dt { color: var(--muted); font-size: 15px; }
+        .info-item dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+
+        .score-note {
+            color: var(--muted); font-size: 14px; margin: 14px 0 0;
+            padding: 12px 14px; background: var(--soft); border-radius: 10px;
+        }
+
+        /* ---------- ALTERNATIVES ---------- */
+        .top-section { margin-top: 34px; padding-top: 28px; border-top: 1px solid var(--line); }
+        .top-section h2 { color: var(--head); font-size: 21px; margin-bottom: 6px; }
+        .top-section-heading p { color: var(--muted); margin: 0 0 18px; }
+
+        .prediction-item {
+            background: var(--soft); border: 1px solid var(--line);
+            border-radius: 12px; padding: 16px 18px; margin-bottom: 12px;
+        }
+        .prediction-item.top-match { border-color: var(--leaf); }
+        .prediction-name {
+            display: flex; justify-content: space-between; align-items: flex-start; gap: 15px;
+            font-weight: 600; margin-bottom: 10px;
+        }
+        .prediction-name .name { overflow-wrap: anywhere; }
+        .rank {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 26px; height: 26px; border-radius: 50%; margin-right: 10px;
+            background: var(--mint); color: var(--head); font-size: 14px; font-weight: 700;
+        }
+        .top-match .rank { background: var(--forest-2); color: #ffffff; }
+        .best-tag {
+            display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 999px;
+            background: var(--mint); color: var(--head); font-size: 12px; font-weight: 600; vertical-align: 2px;
+        }
+        .prediction-score { white-space: nowrap; color: var(--head); }
+
+        .meter { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+        .meter i { display: block; height: 100%; width: calc(var(--p) * 1%); border-radius: 999px; background: var(--leaf); }
+
+        .no-alternatives {
+            color: var(--muted); border: 2px dashed var(--line); border-radius: 12px;
+            padding: 22px; text-align: center;
+        }
+
+        /* ---------- ACTIONS ---------- */
+        .actions {
+            display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+            margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--line);
+        }
+        .actions .spacer { flex: 1; }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-height: 44px; padding: 10px 18px; border: 1px solid transparent; border-radius: 10px;
+            font-family: inherit; font-size: 15px; font-weight: 600;
+            text-decoration: none; cursor: pointer;
+            background: var(--forest-2); color: #ffffff;
+            transition: background .15s;
+        }
+        .btn:hover { background: var(--forest); }
+        .btn-secondary { background: transparent; color: var(--head); border-color: var(--line); }
+        .btn-secondary:hover { background: var(--mint); }
+        .btn-danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+        .btn-danger:hover { background: var(--danger-bg); }
+        .btn-danger-solid { background: #b3261e; color: #ffffff; }
+        .btn-danger-solid:hover { background: #8f1c16; }
+
+        /* ---------- DIALOGS ---------- */
+        dialog {
+            border: 1px solid var(--line); border-radius: 18px; padding: 26px;
+            background: var(--surface); color: var(--ink); max-width: 420px; width: 92%;
+            box-shadow: 0 24px 60px rgba(0,0,0,.35);
+        }
+        dialog::backdrop { background: rgba(10, 22, 16, .7); }
+        dialog h2 { font-size: 22px; margin-bottom: 8px; color: var(--ink); }
+        dialog p { margin: 0 0 20px; color: var(--muted); }
+        .dialog-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+        dialog.zoom { max-width: 92vw; width: auto; padding: 12px; background: var(--surface); }
+        dialog.zoom img { display: block; max-width: 88vw; max-height: 82vh; border-radius: 10px; }
+        dialog.zoom .dialog-actions { margin-top: 10px; }
+
+        footer { text-align: center; padding: 26px 15px; background: var(--forest); color: #b9d3c3; font-size: 14px; }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 800px) {
+            .details-grid { grid-template-columns: 1fr; gap: 28px; }
+        }
+        @media (max-width: 700px) {
+            header { position: static; padding: 14px 18px; }
+            .page-hero { padding: 28px 18px 90px; }
+            .container { width: 94%; }
+            .panel { padding: 20px; }
+            .image-frame { min-height: 230px; }
+        }
+        @media (max-width: 460px) {
+            .result-head { flex-direction: column; align-items: flex-start; }
+            .actions { flex-direction: column; align-items: stretch; }
+            .actions .spacer { display: none; }
+        }
+
+        @media print {
+            header, footer, .actions, .zoom-btn, .theme-toggle { display: none !important; }
+            .page-hero { background: none; padding: 0 0 12px; }
+            .page-hero h1, .page-hero p, .record-id { color: #000000; }
+            .container { margin-top: 0; }
+            .panel { box-shadow: none; }
+            body { background: #ffffff; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <a class="brand" href="{{ url_for('index') }}">🌿 PlantCare AI</a>
+    <nav class="header-nav" aria-label="Main navigation">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('history') }}">History</a>
+        <a href="{{ url_for('analytics') }}">Analytics</a>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Switch to dark mode">🌙</button>
+    </nav>
+</header>
+
+<section class="page-hero">
+    <div class="page-hero-inner">
+        <div>
+            <h1>Prediction Details</h1>
+            <p>Review the image and information saved for this plant analysis.</p>
+        </div>
+        <div class="record-id">Record #{{ record.id }}</div>
+    </div>
+</section>
+
+<main class="container">
+
+    <section class="panel">
+
+        <div class="details-grid">
+
+            <div class="image-section">
+                <h2 class="section-title">Uploaded image</h2>
+
+                <div class="image-frame">
+                    {% if image_url %}
+                        <img id="plantImage" class="zoomable" src="{{ image_url }}" alt="Uploaded plant image">
+                        <button type="button" class="zoom-btn" id="zoomButton">🔍 View larger</button>
+                    {% else %}
+                        <div class="image-placeholder">
+                            <div class="placeholder-icon">🖼️</div>
+                            <p><strong>Image unavailable</strong></p>
+                            <p>The original uploaded image is no longer available.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <p class="image-caption">Original image associated with this saved prediction.</p>
+            </div>
+
+            <div class="info-section">
+
+                <h2 class="section-title">Prediction information</h2>
+
+                <div class="result-head">
+                    <div class="ring" data-kind="{{ record.prediction_type }}" style="--p: {{ '%.2f'|format(record.confidence|float) }}">
+                        <div class="ring-inner">
+                            <b>{{ "%.1f"|format(record.confidence|float) }}%</b>
+                            <small>score</small>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="type-pill" data-kind="{{ record.prediction_type }}">{{ record.prediction_type }}</span>
+                        <p class="result-label">Identified result</p>
+                        <div class="result-name">{{ record.predicted_label }}</div>
+                    </div>
+                </div>
+
+                <dl class="info-list">
+                    <div class="info-item">
+                        <dt>Prediction ID</dt>
+                        <dd>#{{ record.id }}</dd>
+                    </div>
+                    <div class="info-item">
+                        <dt>Prediction type</dt>
+                        <dd>{{ record.prediction_type }}</dd>
+                    </div>
+                    <div class="info-item">
+                        <dt>Model score</dt>
+                        <dd>{{ "%.2f"|format(record.confidence|float) }}%</dd>
+                    </div>
+                    <div class="info-item">
+                        <dt>Crop</dt>
+                        <dd>{{ record.crop or "Not applicable" }}</dd>
+                    </div>
+                    <div class="info-item">
+                        <dt>Date and time</dt>
+                        <dd>{{ record.created_at.replace("T", " ") }}</dd>
+                    </div>
+                </dl>
+
+                <p class="score-note">
+                    The model score is the model's softmax output. It is not a calibrated
+                    probability or a guarantee that the prediction is correct.
+                </p>
+
+            </div>
+
+        </div>
+
+        <section class="top-section">
+
+            <div class="top-section-heading">
+                <h2>Alternative predictions</h2>
+                <p>Other high-scoring classes returned by the model for this image.</p>
+            </div>
+
+            {% if record.top_predictions %}
+
+                {% for item in record.top_predictions %}
+                    {% set is_disease = (record.prediction_type == "Disease") %}
+                    {% set item_name = item.prediction if is_disease else item.pest_name %}
+                    {% set item_score = (item.confidence if is_disease else item.score)|float %}
+
+                    <div class="prediction-item{% if loop.first %} top-match{% endif %}">
+                        <div class="prediction-name">
+                            <span class="name">
+                                <span class="rank">{{ loop.index }}</span>{{ item_name }}{% if loop.first %}<span class="best-tag">Top match</span>{% endif %}
+                            </span>
+                            <span class="prediction-score">{{ "%.2f"|format(item_score) }}%</span>
+                        </div>
+
+                        <div class="meter" role="img" aria-label="{{ item_name }} model score {{ '%.2f'|format(item_score) }} percent">
+                            <i style="--p: {{ '%.2f'|format(item_score) }}"></i>
+                        </div>
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="no-alternatives">
+                    No alternative predictions are available for this record.
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <div class="actions">
+            <a href="{{ url_for('history') }}" class="btn">← Back to history</a>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">Home</a>
+            <button type="button" class="btn btn-secondary" id="copyButton"
+                    data-summary="Record #{{ record.id }}: {{ record.predicted_label }} ({{ record.prediction_type }}), model score {{ '%.2f'|format(record.confidence|float) }}%, {{ record.created_at.replace('T', ' ') }}">Copy summary</button>
+            <button type="button" class="btn btn-secondary" id="printButton">Print</button>
+            <span class="spacer"></span>
+            <button type="button" class="btn btn-danger" id="deleteButton">Delete record</button>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>PlantCare AI | Smart Plant Health Monitoring System</footer>
+
+<!-- Delete confirmation -->
+<dialog id="deleteDialog" aria-labelledby="deleteTitle">
+    <h2 id="deleteTitle">Delete this record?</h2>
+    <p>Record #{{ record.id }} and its saved details will be removed. This action cannot be undone.</p>
+    <form method="POST" action="{{ url_for('delete_history', prediction_id=record.id) }}">
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-secondary" id="cancelDelete">Keep record</button>
+            <button type="submit" class="btn btn-danger-solid">Delete record</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- Larger image -->
+{% if image_url %}
+<dialog id="zoomDialog" class="zoom" aria-label="Uploaded image, larger view">
+    <img id="zoomImage" src="{{ image_url }}" alt="Uploaded plant image, larger view">
+    <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" id="closeZoom">Close</button>
+    </div>
+</dialog>
+{% endif %}
+
+<script>
+(function () {
+    // Theme toggle (shares the key used on the other pages)
+    var root = document.documentElement;
+    var toggle = document.getElementById("theme-toggle");
+
+    function applyTheme(theme) {
+        root.setAttribute("data-theme", theme);
+        toggle.textContent = theme === "dark" ? "☀️" : "🌙";
+        toggle.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+        toggle.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+    }
+    applyTheme(root.getAttribute("data-theme") || "light");
+    toggle.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try { localStorage.setItem("pc-theme", next); } catch (e) {}
+    });
+
+    // Delete confirmation dialog
+    var deleteDialog = document.getElementById("deleteDialog");
+    document.getElementById("deleteButton").addEventListener("click", function () {
+        deleteDialog.showModal();
+    });
+    document.getElementById("cancelDelete").addEventListener("click", function () {
+        deleteDialog.close();
+    });
+
+    // Larger image view
+    var zoomDialog = document.getElementById("zoomDialog");
+    if (zoomDialog) {
+        var open = function () { zoomDialog.showModal(); };
+        var image = document.getElementById("plantImage");
+        var zoomButton = document.getElementById("zoomButton");
+        if (image) image.addEventListener("click", open);
+        if (zoomButton) zoomButton.addEventListener("click", open);
+        document.getElementById("closeZoom").addEventListener("click", function () { zoomDialog.close(); });
+    }
+
+    // Close a dialog when the backdrop is clicked
+    [deleteDialog, zoomDialog].forEach(function (dialog) {
+        if (!dialog) return;
+        dialog.addEventListener("click", function (event) {
+            if (event.target === dialog) dialog.close();
+        });
+    });
+
+    // Copy summary
+    var copyButton = document.getElementById("copyButton");
+    copyButton.addEventListener("click", function () {
+        var text = copyButton.dataset.summary;
+        var done = function () {
+            copyButton.textContent = "Copied";
+            setTimeout(function () { copyButton.textContent = "Copy summary"; }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, function () {});
+        } else {
+            var area = document.createElement("textarea");
+            area.value = text;
+            document.body.appendChild(area);
+            area.select();
+            try { document.execCommand("copy"); done(); } catch (e) {}
+            document.body.removeChild(area);
+        }
+    });
+
+    // Print
+    document.getElementById("printButton").addEventListener("click", function () {
+        window.print();
+    });
+})();
+</script>
+{% include 'chatbot_widget.html' %}
+</body>
+</html>

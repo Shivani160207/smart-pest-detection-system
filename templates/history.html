@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction History | PlantCare AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #050c09;
+            --bg-2: #08120e;
+            --panel: #0b1712;
+            --panel-2: #0f1f18;
+            --line: #17302a;
+            --line-2: #1f4236;
+            --green: #10e08a;
+            --green-dim: #0a9e64;
+            --amber: #f5a30f;
+            --amber-dim: #a56d08;
+            --ink: #e8f3ed;
+            --muted: #8aa497;
+            --danger: #ff6b4a;
+            --font-head: "Space Grotesk", "Segoe UI", Arial, sans-serif;
+            --font-mono: "JetBrains Mono", "Consolas", monospace;
+        }
+
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0; font-family: var(--font-head); font-size: 16px; line-height: 1.6; color: var(--ink);
+            background:
+                radial-gradient(900px 500px at 85% -5%, rgba(16,224,138,.08), transparent 60%),
+                radial-gradient(700px 400px at 0% 30%, rgba(245,163,15,.04), transparent 60%),
+                var(--bg);
+        }
+        h1, h2, h3 { margin: 0; line-height: 1.12; letter-spacing: -0.02em; }
+        :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+        .wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+        /* ---------- HEADER ---------- */
+        header.site {
+            position: sticky; top: 0; z-index: 50;
+            background: rgba(5,12,9,.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+        }
+        .header-inner {
+            max-width: 1240px; margin: 0 auto; padding: 12px 24px;
+            display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+        .brand-logo {
+            width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 20px;
+            background: linear-gradient(135deg, var(--green), #0a7d50); box-shadow: 0 0 18px rgba(16,224,138,.35);
+        }
+        .brand strong { font-size: 18px; display: block; line-height: 1.2; }
+        .brand small { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+        .header-nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+        .header-nav a {
+            text-decoration: none; font-size: 13.5px; font-weight: 500; color: var(--muted);
+            padding: 7px 12px; border-radius: 8px; border: 1px solid transparent; transition: color .15s, background .15s;
+        }
+        .header-nav a:hover { color: var(--ink); background: var(--panel-2); }
+        .header-nav a[aria-current="page"] { color: var(--green); background: rgba(16,224,138,.10); border-color: rgba(16,224,138,.35); }
+        .header-nav a.logout-btn { color: var(--amber); }
+
+        /* ---------- PAGE TITLE ---------- */
+        .page-title { padding: 40px 0 24px; }
+        .live-tag {
+            display: inline-block; font-family: var(--font-mono); font-size: 11px; padding: 6px 12px; margin-bottom: 16px;
+            border-radius: 6px; border: 1px solid var(--line-2); color: var(--green); background: rgba(16,224,138,.06);
+        }
+        .page-title h1 { font-size: clamp(28px, 4vw, 42px); font-weight: 700; margin-bottom: 10px; }
+        .page-title p { color: var(--muted); margin: 0; max-width: 42em; }
+
+        .panel { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+
+        /* ---------- STATS ---------- */
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+        .stat-card { padding: 20px 22px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .stat-card .k { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+        .stat-card .v { font-size: 38px; font-weight: 700; color: var(--green); letter-spacing: -0.02em; line-height: 1.15; margin: 4px 0; }
+        .stat-card.pest .v { color: var(--amber); }
+        .stat-card .d { font-size: 12px; color: var(--muted); }
+        .stat-icon {
+            flex: none; width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; font-size: 17px;
+            background: rgba(16,224,138,.08); border: 1px solid var(--line-2);
+        }
+        .stat-card.pest .stat-icon { background: rgba(245,163,15,.08); border-color: var(--amber-dim); }
+
+        /* ---------- HISTORY ---------- */
+        .history-section { padding: 26px; }
+        .history-section::before {
+            content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+            background: linear-gradient(90deg, var(--green), transparent 70%); border-radius: 14px 14px 0 0;
+        }
+
+        .section-heading { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
+        .section-heading h2 { font-size: 21px; }
+        .tagline { display: block; font-family: var(--font-mono); font-size: 10.5px; color: var(--green); margin-bottom: 4px; }
+        .heading-tools { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .result-count { color: var(--muted); font-family: var(--font-mono); font-size: 11.5px; }
+
+        .filters {
+            display: grid; grid-template-columns: minmax(220px, 2fr) repeat(4, minmax(130px, 1fr)) auto;
+            gap: 12px; margin-bottom: 8px; align-items: end;
+        }
+        .filter-field { display: flex; flex-direction: column; gap: 6px; }
+        .filter-field label { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+
+        .filters input, .filters select {
+            width: 100%; min-width: 0; min-height: 42px; font-family: inherit; font-size: 14px;
+            padding: 9px 12px; border: 1px solid var(--line-2); border-radius: 10px;
+            background: var(--bg-2); color: var(--ink); color-scheme: dark;
+        }
+        .filters input::placeholder { color: #5b7266; }
+        .filters input:focus, .filters select:focus {
+            outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(16,224,138,.15);
+        }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-height: 42px; padding: 9px 18px; border: 1px solid transparent; border-radius: 10px;
+            font-family: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; text-decoration: none; cursor: pointer;
+            background: var(--green); color: #03110a; transition: filter .15s;
+        }
+        .btn:hover { filter: brightness(1.1); }
+        .btn-secondary { background: transparent; color: var(--ink); border-color: var(--line-2); font-weight: 600; }
+        .btn-secondary:hover { background: var(--panel-2); border-color: var(--green-dim); filter: none; }
+        .btn-amber { background: var(--amber); color: #1a1000; }
+        .btn-danger-solid { background: var(--danger); color: #1a0500; }
+
+        .form-error { color: var(--danger); font-weight: 600; font-size: 13px; margin: 8px 0 0; }
+
+        .table-wrapper { margin-top: 18px; overflow-x: auto; border: 1px solid var(--line-2); border-radius: 12px; background: var(--bg-2); }
+
+        table { width: 100%; border-collapse: collapse; min-width: 820px; }
+        th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--line); font-size: 14px; }
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:hover { background: var(--panel-2); }
+        th {
+            background: var(--panel); color: var(--muted); font-family: var(--font-mono);
+            font-size: 11px; font-weight: 700; white-space: nowrap;
+        }
+
+        .type {
+            display: inline-block; border-radius: 6px; padding: 3px 10px; white-space: nowrap;
+            font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+        }
+        .type.disease { background: rgba(16,224,138,.12); color: var(--green); border: 1px solid rgba(16,224,138,.4); }
+        .type.pest { background: rgba(245,163,15,.12); color: var(--amber); border: 1px solid var(--amber-dim); }
+
+        .score-cell { display: flex; align-items: center; gap: 12px; min-width: 150px; white-space: nowrap; }
+        .score-cell b { min-width: 62px; font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+        .bar { flex: 1; height: 6px; border-radius: 999px; background: var(--panel-2); overflow: hidden; min-width: 50px; }
+        .bar i { display: block; height: 100%; width: calc(var(--p) * 1%); border-radius: 999px; background: linear-gradient(90deg, var(--green-dim), var(--green)); }
+        tr[data-type="pest"] .bar i { background: linear-gradient(90deg, var(--amber-dim), var(--amber)); }
+
+        .actions { display: flex; gap: 8px; align-items: center; }
+        .actions form { margin: 0; }
+        .view-btn, .delete-btn {
+            min-height: 34px; padding: 5px 14px; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 600;
+            text-decoration: none; cursor: pointer; border: 1px solid var(--line-2); display: inline-flex; align-items: center;
+            transition: color .15s, border-color .15s, background .15s;
+        }
+        .view-btn { background: rgba(16,224,138,.08); color: var(--green); border-color: rgba(16,224,138,.35); }
+        .view-btn:hover { background: rgba(16,224,138,.18); }
+        .delete-btn { background: transparent; color: var(--danger); border-color: transparent; }
+        .delete-btn:hover { background: rgba(255,107,74,.1); border-color: rgba(255,107,74,.4); }
+
+        .empty-state, .no-results {
+            text-align: center; padding: 44px 16px; color: var(--muted);
+            border: 1.5px dashed var(--line-2); border-radius: 14px;
+        }
+        .empty-state h3, .no-results h3 { color: var(--ink); font-size: 20px; margin-bottom: 8px; }
+        .empty-state p, .no-results p { margin: 0; }
+        .empty-state .btn { margin-top: 20px; }
+        .no-results { margin-top: 18px; padding: 30px 16px; }
+
+        /* ---------- DELETE DIALOG ---------- */
+        dialog {
+            border: 1px solid var(--line-2); border-radius: 18px; padding: 26px; background: var(--panel); color: var(--ink);
+            max-width: 420px; width: 92%; box-shadow: 0 0 50px rgba(16,224,138,.1), 0 24px 60px rgba(0,0,0,.6);
+        }
+        dialog::backdrop { background: rgba(0,0,0,.75); }
+        dialog h2 { font-size: 21px; margin-bottom: 8px; }
+        dialog p { margin: 0 0 20px; color: var(--muted); font-size: 14.5px; }
+        .dialog-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+
+        /* ---------- FOOTER ---------- */
+        .statusbar {
+            margin-top: 60px; border-top: 1px solid var(--line); background: var(--bg-2);
+            font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
+        }
+        .statusbar .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 22px; padding-top: 10px; padding-bottom: 10px; }
+        .statusbar .ok { color: var(--green); }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 1050px) {
+            .filters { grid-template-columns: repeat(3, minmax(150px, 1fr)); }
+            .filter-search { grid-column: 1 / -1; }
+        }
+        @media (max-width: 760px) {
+            header.site { position: static; }
+            .wrap { padding: 0 16px; }
+            .stats { grid-template-columns: 1fr; }
+            .history-section { padding: 18px; }
+            .filters { grid-template-columns: 1fr 1fr; }
+
+            /* table rows become cards */
+            .table-wrapper { border: 0; overflow: visible; background: transparent; }
+            table, tbody, tr, td { display: block; width: 100%; }
+            table { min-width: 0; }
+            thead { display: none; }
+            tr.history-row {
+                border: 1px solid var(--line-2); border-radius: 12px;
+                margin-bottom: 12px; padding: 6px 16px; background: var(--bg-2);
+            }
+            td { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 9px 0; border-bottom: 1px dashed var(--line); }
+            td:last-child { border-bottom: 0; }
+            td::before { content: attr(data-label); color: var(--muted); font-family: var(--font-mono); font-size: 11px; flex: none; }
+            .score-cell { min-width: 0; flex: 1; justify-content: flex-end; }
+            .score-cell .bar { max-width: 90px; }
+        }
+        @media (max-width: 460px) { .filters { grid-template-columns: 1fr; } }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    </style>
+</head>
+
+<body>
+
+<header class="site">
+    <div class="header-inner">
+        <a class="brand" href="{{ url_for('index') }}">
+            <span class="brand-logo">🌱</span>
+            <span><strong>PlantCare AI</strong><small>Smart Plant Health System</small></span>
+        </a>
+        <nav class="header-nav" aria-label="Main navigation">
+            <a href="{{ url_for('index') }}">{{ t('home') }}</a>
+            <a href="{{ url_for('history') }}" aria-current="page">{{ t('history') }}</a>
+            <a href="{{ url_for('analytics') }}">{{ t('analytics') }}</a>
+            <a href="{{ url_for('client_tickets') }}">🎫 My Review Tickets</a>
+            <a href="{{ url_for('raise_complaint') }}">📝 Raise a Complaint</a>
+            <a href="{{ url_for('my_complaints') }}">📋 My Complaints</a>
+            <a href="{{ url_for('logout') }}" class="logout-btn">↪ Logout</a>
+        </nav>
+    </div>
+</header>
+
+<main class="wrap">
+
+    <section class="page-title">
+        <span class="live-tag">● SAVED RESULTS</span>
+        <h1>Prediction History</h1>
+        <p>View, search and manage your previous plant disease and pest detection results.</p>
+    </section>
+
+    <section class="stats">
+        <div class="panel stat-card">
+            <div><div class="k">TOTAL PREDICTIONS</div><div class="v">{{ total_predictions }}</div><div class="d">All saved scans</div></div>
+            <div class="stat-icon">📈</div>
+        </div>
+        <div class="panel stat-card">
+            <div><div class="k">DISEASE PREDICTIONS</div><div class="v">{{ disease_count }}</div><div class="d">Leaf disease scans</div></div>
+            <div class="stat-icon">🍃</div>
+        </div>
+        <div class="panel stat-card pest">
+            <div><div class="k">PEST PREDICTIONS</div><div class="v">{{ pest_count }}</div><div class="d">Pest identification scans</div></div>
+            <div class="stat-icon">🐛</div>
+        </div>
+    </section>
+
+    <section class="panel history-section">
+        <div class="section-heading">
+            <div>
+                <span class="tagline">SAVED PREDICTIONS</span>
+                <h2>Previous predictions</h2>
+            </div>
+            <div class="heading-tools">
+                <span class="result-count" id="resultCount" aria-live="polite">
+                    Showing {{ predictions|length }} of {{ total_predictions }} records
+                </span>
+                {% if predictions %}
+                <button type="button" class="btn btn-amber" id="exportVisible">↓ Download shown rows (CSV)</button>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if predictions %}
+
+        <div class="filters">
+            <div class="filter-field filter-search">
+                <label for="searchInput">SEARCH</label>
+                <input type="search" id="searchInput" placeholder="Search ID, prediction or crop...">
+            </div>
+
+            <div class="filter-field">
+                <label for="typeFilter">PREDICTION TYPE</label>
+                <select id="typeFilter">
+                    <option value="all">All types</option>
+                    <option value="disease">Disease</option>
+                    <option value="pest">Pest</option>
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="fromDate">FROM DATE</label>
+                <input type="date" id="fromDate">
+            </div>
+
+            <div class="filter-field">
+                <label for="toDate">TO DATE</label>
+                <input type="date" id="toDate">
+            </div>
+
+            <div class="filter-field">
+                <label for="sortFilter">SORT BY</label>
+                <select id="sortFilter">
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                    <option value="score-high">Highest score</option>
+                    <option value="score-low">Lowest score</option>
+                </select>
+            </div>
+
+            <button type="button" class="btn btn-secondary" id="clearFilters">Clear filters</button>
+        </div>
+
+        <p class="form-error" id="dateError" role="alert" hidden>The end date must be on or after the start date.</p>
+
+        <div class="table-wrapper">
+            <table id="historyTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>TYPE</th>
+                        <th>PREDICTION</th>
+                        <th>MODEL SCORE</th>
+                        <th>CROP</th>
+                        <th>DATE</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyTableBody">
+                    {% for item in predictions %}
+                    <tr
+                        class="history-row"
+                        data-id="{{ item.id }}"
+                        data-type="{{ item.prediction_type|lower }}"
+                        data-score="{{ item.confidence|float }}"
+                        data-date="{{ item.created_at[:10] }}"
+                        data-label="{{ item.predicted_label }}"
+                        data-crop="{{ item.crop or 'Not applicable' }}"
+                        data-search="#{{ item.id }} {{ item.prediction_type }} {{ item.predicted_label }} {{ item.crop or '' }} {{ item.created_at.replace('T', ' ')[:16] }}"
+                    >
+                        <td data-label="ID">#{{ item.id }}</td>
+
+                        <td data-label="Type">
+                            <span class="type {{ item.prediction_type|lower }}">{{ item.prediction_type }}</span>
+                        </td>
+
+                        <td data-label="Prediction">{{ item.predicted_label }}</td>
+
+                        <td data-label="Model score">
+                            <div class="score-cell">
+                                <b>{{ "%.2f"|format(item.confidence|float) }}%</b>
+                                <span class="bar"><i style="--p: {{ '%.2f'|format(item.confidence|float) }}"></i></span>
+                            </div>
+                        </td>
+
+                        <td data-label="Crop">{{ item.crop or "Not applicable" }}</td>
+
+                        <td data-label="Date">{{ item.created_at.replace("T", " ")[:16] }}</td>
+
+                        <td data-label="Actions">
+                            <div class="actions">
+                                <a class="view-btn" href="{{ url_for('history_detail', prediction_id=item.id) }}">View</a>
+
+                                <form
+                                    class="delete-form"
+                                    method="POST"
+                                    action="{{ url_for('delete_history', prediction_id=item.id) }}"
+                                    data-id="{{ item.id }}"
+                                >
+                                    <button type="submit" class="delete-btn">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="no-results" id="noResults" hidden>
+            <h3>No matching predictions found</h3>
+            <p>Try changing your search term or filters.</p>
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            <h3>No prediction history yet</h3>
+            <p>Your disease and pest detection results will appear here after analysis.</p>
+            <a class="btn" href="{{ url_for('index') }}">Start detection</a>
+        </div>
+
+        {% endif %}
+    </section>
+</main>
+
+<div class="statusbar">
+    <div class="wrap">
+        <span><span class="ok">● SYSTEM ONLINE</span> &nbsp; History loaded</span>
+        <span>PlantCare AI | Smart Plant Health Monitoring System</span>
+    </div>
+</div>
+
+<dialog id="deleteDialog" aria-labelledby="deleteTitle">
+    <h2 id="deleteTitle">Delete this prediction?</h2>
+    <p id="deleteText">This prediction will be removed. This action cannot be undone.</p>
+    <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" id="cancelDelete">Keep it</button>
+        <button type="button" class="btn btn-danger-solid" id="confirmDelete">Delete</button>
+    </div>
+</dialog>
+
+<script>
+(function () {
+    const tbody = document.getElementById("historyTableBody");
+    if (!tbody) return;
+
+    const searchInput = document.getElementById("searchInput");
+    const typeFilter = document.getElementById("typeFilter");
+    const fromInput = document.getElementById("fromDate");
+    const toInput = document.getElementById("toDate");
+    const sortFilter = document.getElementById("sortFilter");
+    const dateError = document.getElementById("dateError");
+    const noResults = document.getElementById("noResults");
+    const resultCount = document.getElementById("resultCount");
+    const rows = Array.from(tbody.querySelectorAll(".history-row"));
+
+    function filterHistory() {
+        const searchValue = searchInput.value.trim().toLowerCase();
+        const selectedType = typeFilter.value.toLowerCase();
+        const fromDate = fromInput.value;
+        const toDate = toInput.value;
+
+        if (fromDate && toDate && fromDate > toDate) {
+            dateError.hidden = false;
+            return;
+        }
+        dateError.hidden = true;
+
+        let visibleCount = 0;
+        rows.forEach(function (row) {
+            const matchesSearch = row.dataset.search.toLowerCase().includes(searchValue);
+            const matchesType = selectedType === "all" || row.dataset.type === selectedType;
+            const matchesFrom = !fromDate || row.dataset.date >= fromDate;
+            const matchesTo = !toDate || row.dataset.date <= toDate;
+            const visible = matchesSearch && matchesType && matchesFrom && matchesTo;
+            row.hidden = !visible;
+            if (visible) visibleCount++;
+        });
+
+        noResults.hidden = visibleCount !== 0;
+        resultCount.textContent = "Showing " + visibleCount + " of " + rows.length + " records";
+    }
+
+    function sortHistory() {
+        const sortValue = sortFilter.value;
+        rows.sort(function (a, b) {
+            const dateA = a.dataset.date || "";
+            const dateB = b.dataset.date || "";
+            const scoreA = parseFloat(a.dataset.score) || 0;
+            const scoreB = parseFloat(b.dataset.score) || 0;
+            const idA = parseInt(a.dataset.id, 10) || 0;
+            const idB = parseInt(b.dataset.id, 10) || 0;
+
+            if (sortValue === "oldest") return dateA.localeCompare(dateB) || idA - idB;
+            if (sortValue === "score-high") return scoreB - scoreA || idB - idA;
+            if (sortValue === "score-low") return scoreA - scoreB || idB - idA;
+            return dateB.localeCompare(dateA) || idB - idA;
+        });
+        rows.forEach(function (row) { tbody.appendChild(row); });
+        filterHistory();
+    }
+
+    function clearFilters() {
+        searchInput.value = "";
+        typeFilter.value = "all";
+        fromInput.value = "";
+        toInput.value = "";
+        sortFilter.value = "newest";
+        sortHistory();
+    }
+
+    searchInput.addEventListener("input", filterHistory);
+    typeFilter.addEventListener("change", filterHistory);
+    fromInput.addEventListener("change", filterHistory);
+    toInput.addEventListener("change", filterHistory);
+    sortFilter.addEventListener("change", sortHistory);
+    document.getElementById("clearFilters").addEventListener("click", clearFilters);
+
+    // Download the rows currently shown as a CSV file
+    function csvCell(value) {
+        return '"' + String(value).replace(/"/g, '""') + '"';
+    }
+    document.getElementById("exportVisible").addEventListener("click", function () {
+        const lines = [["ID", "Type", "Prediction", "Model score (%)", "Crop", "Date"].map(csvCell).join(",")];
+        rows.forEach(function (row) {
+            if (row.hidden) return;
+            const cells = row.querySelectorAll("td");
+            lines.push([
+                row.dataset.id,
+                cells[1].textContent.trim(),
+                row.dataset.label,
+                (parseFloat(row.dataset.score) || 0).toFixed(2),
+                row.dataset.crop,
+                cells[5].textContent.trim()
+            ].map(csvCell).join(","));
+        });
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "plantcare-history.csv";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(link.href);
+    });
+
+    // Delete confirmation dialog (forms still submit normally if JavaScript is off)
+    const deleteDialog = document.getElementById("deleteDialog");
+    const deleteText = document.getElementById("deleteText");
+    let pendingForm = null;
+
+    document.querySelectorAll(".delete-form").forEach(function (form) {
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            pendingForm = form;
+            deleteText.textContent = "Prediction #" + form.dataset.id + " will be removed. This action cannot be undone.";
+            deleteDialog.showModal();
+        });
+    });
+    document.getElementById("cancelDelete").addEventListener("click", function () {
+        pendingForm = null;
+        deleteDialog.close();
+    });
+    document.getElementById("confirmDelete").addEventListener("click", function () {
+        if (pendingForm) pendingForm.submit();
+    });
+    deleteDialog.addEventListener("click", function (event) {
+        if (event.target === deleteDialog) deleteDialog.close();
+    });
+
+    sortHistory();
+})();
+</script>
+{% include 'chatbot_widget.html' %}
+</body>
+</html>

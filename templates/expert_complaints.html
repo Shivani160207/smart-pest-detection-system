@@ -1,0 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Client Complaints | PlantCare AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            background: #f4f8f3;
+            font-family: Arial, sans-serif;
+            color: #263d30;
+        }
+
+        .nav {
+            background: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.05);
+        }
+
+        .brand {
+            color: #176b42;
+            font-size: 23px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: #405348;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 90%;
+            margin: 45px auto;
+        }
+
+        .heading {
+            margin-bottom: 30px;
+        }
+
+        .heading h1 {
+            color: #174b32;
+            font-size: 32px;
+            margin: 0 0 10px;
+        }
+
+        .heading p {
+            color: #718078;
+        }
+
+        .complaint-card {
+            background: white;
+            padding: 24px;
+            border-radius: 14px;
+            border: 1px solid #e1eae2;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 15px rgba(0,0,0,.04);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .card-top h3 {
+            color: #20583a;
+            margin: 0;
+            font-size: 19px;
+        }
+
+        .status {
+            padding: 7px 14px;
+            border-radius: 30px;
+            background: #fff1d6;
+            color: #9a6500;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status.resolved {
+            background: #e1f5e8;
+            color: #167044;
+        }
+
+        .status.rejected {
+            background: #fde8e8;
+            color: #b42318;
+        }
+
+        .status.review {
+            background: #e7efff;
+            color: #315b9b;
+        }
+
+        .details {
+            margin: 18px 0;
+            color: #58685e;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .description {
+            background: #f5f8f5;
+            border-radius: 8px;
+            padding: 14px;
+            line-height: 1.7;
+            font-size: 14px;
+            color: #405348;
+            white-space: pre-wrap;
+        }
+
+        .review-btn {
+            display: inline-block;
+            background: #1d704c;
+            color: white;
+            padding: 11px 20px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .review-btn:hover {
+            background: #154c37;
+        }
+
+        .empty {
+            background: white;
+            text-align: center;
+            padding: 55px 20px;
+            border-radius: 15px;
+            border: 1px solid #e1eae2;
+        }
+
+        .empty h2 {
+            color: #20583a;
+        }
+
+        .empty p {
+            color: #718078;
+        }
+
+        @media(max-width:600px) {
+            .heading h1 {
+                font-size: 26px;
+            }
+
+            .complaint-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="nav">
+
+    <a href="/" class="brand">🌱 PlantCare AI</a>
+
+    <div class="nav-links">
+        <a href="{{ url_for('expert_dashboard') }}">
+            Expert Dashboard
+        </a>
+
+        <a href="{{ url_for('expert_complaints') }}">
+            Client Complaints
+        </a>
+
+        <a href="{{ url_for('logout') }}">
+            Logout
+        </a>
+    </div>
+
+</nav>
+
+
+<main class="container">
+
+    <header class="heading">
+        <h1>Client Complaint Management</h1>
+
+        <p>
+            Review client complaints, investigate issues
+            and provide appropriate resolutions.
+        </p>
+    </header>
+
+
+    {% if not complaints %}
+
+        <section class="empty">
+
+            <div style="font-size:42px;">📋</div>
+
+            <h2>No Client Complaints</h2>
+
+            <p>
+                There are currently no complaints submitted by clients.
+            </p>
+
+        </section>
+
+    {% endif %}
+
+
+    {% for complaint in complaints %}
+
+        <section class="complaint-card">
+
+            <div class="card-top">
+
+                <h3>
+                    Complaint #{{ complaint['id'] }}
+                </h3>
+
+                <span class="status
+                    {{ 'resolved' if complaint['status'] == 'Resolved'
+                       else 'rejected' if complaint['status'] == 'Rejected'
+                       else 'review' if complaint['status'] == 'In Review'
+                       else '' }}">
+                    {{ complaint['status'] }}
+                </span>
+
+            </div>
+
+
+            <div class="details">
+
+                <b>Client:</b>
+                {{ complaint['client_name'] }}
+
+                <br>
+
+                <b>Email:</b>
+                {{ complaint['client_email'] }}
+
+                <br>
+
+                <b>Category:</b>
+                {{ complaint['category'] }}
+
+                <br>
+
+                {% if complaint['related_ticket_id'] %}
+                    <b>Related Ticket:</b>
+                    #{{ complaint['related_ticket_id'] }}
+                    <br>
+                {% endif %}
+
+                <b>Submitted:</b>
+                {{ complaint['created_at'] }}
+
+            </div>
+
+
+            <div class="description">
+                {{ complaint['description'] }}
+            </div>
+
+
+            <a class="review-btn"
+               href="{{ url_for('expert_complaint',
+                                complaint_id=complaint['id']) }}">
+
+                Review Complaint →
+
+            </a>
+
+        </section>
+
+    {% endfor %}
+
+</main>
+{% include 'chatbot_widget.html' %}
+</body>
+</html>

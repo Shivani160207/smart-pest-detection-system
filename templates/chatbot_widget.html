@@ -1,0 +1,176 @@
+<!-- =========================================
+     PLANTCARE AI - FLOATING CHATBOT WIDGET
+========================================= -->
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/chatbot-widget.css') }}">
+
+<style>
+/* Individual read-aloud button on each PlantCare AI response */
+.pc-message-speaker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin: 10px 0 0 auto;
+    padding: 7px 12px;
+    border: 1px solid #cfe7d8;
+    border-radius: 20px;
+    background: #f1faf4;
+    color: #176b48;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+.pc-message-speaker:hover {
+    background: #dff3e6;
+    transform: translateY(-1px);
+}
+.pc-message-speaker.is-speaking {
+    background: #16794f;
+    border-color: #16794f;
+    color: #fff;
+}
+.pc-message-speaker:focus-visible {
+    outline: 3px solid rgba(22, 121, 79, .25);
+    outline-offset: 2px;
+}
+.pc-message-speaker:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+.bot-message .pc-message-speaker {
+    display: flex;
+    width: fit-content;
+}
+</style>
+
+<div id="plantcare-chat-widget"
+     data-user-id="{{ session.get('user_id', 'guest') }}">
+
+    <!-- Floating chatbot icon -->
+    <button
+        id="plantcare-chat-launcher"
+        type="button"
+        aria-label="Open PlantCare AI"
+        aria-expanded="false">
+        🌱
+        <span class="pc-chat-notification">AI</span>
+    </button>
+
+    <!-- Chat popup -->
+    <section
+        id="plantcare-chat-popup"
+        class="pc-chat-popup"
+        aria-label="PlantCare AI Assistant"
+        aria-hidden="true">
+
+        <!-- Header -->
+        <header class="pc-chat-header">
+            <div class="pc-chat-brand">
+                <span class="pc-chat-logo">🌱</span>
+                <div>
+                    <strong>PlantCare AI <em class="pc-chat-ver">ONLINE</em></strong>
+                    <small>Your Plant Health Assistant</small>
+                </div>
+            </div>
+
+            <!-- Window controls -->
+            <div class="pc-chat-controls">
+                <button type="button" data-chat-maximize title="Maximize or restore">□</button>
+                <button type="button" data-chat-minimize title="Minimize">−</button>
+                <button type="button" data-chat-close title="Close">×</button>
+            </div>
+        </header>
+
+        <!-- Language and voice settings -->
+        <div class="pc-chat-toolbar">
+            <span class="pc-chat-lang-label">LANG:</span>
+
+            <select
+                data-voice-language
+                aria-label="Select chatbot language">
+                <option value="english">English</option>
+                <option value="kannada">ಕನ್ನಡ</option>
+                <option value="telugu">తెలుగు</option>
+                <option value="hindi">हिन्दी</option>
+                <option value="tamil">தமிழ்</option>
+            </select>
+
+            <label class="pc-voice-toggle">
+                <input type="checkbox" id="enableVoiceOutput">
+                <span class="pc-switch" aria-hidden="true"></span>
+                <span>🔊 Voice replies</span>
+            </label>
+        </div>
+
+        <!-- Chat messages -->
+        <div
+            class="chat-messages"
+            id="chatMessages"
+            aria-live="polite">
+
+            <div class="chat-message bot-message">
+                <strong>🌱 PlantCare AI</strong>
+                <div class="chat-message-content">
+                    <p>Hello! Welcome to PlantCare AI.</p>
+                    <p>
+                        I can help you with plant diseases,
+                        agricultural pests, soil health,
+                        fertilizers, irrigation and crop management.
+                    </p>
+                    <p>
+                        You can also ask about your previous
+                        predictions and confidence scores.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Suggested questions -->
+        <div class="pc-chat-suggestions">
+            <button type="button" data-suggestion="What was my last prediction?">
+                My last prediction
+            </button>
+            <button type="button" data-suggestion="Why are my plant leaves turning yellow?">
+                Yellow leaves
+            </button>
+            <button type="button" data-suggestion="How can I improve soil fertility?">
+                Soil health
+            </button>
+        </div>
+
+        <!-- Chat input -->
+        <div class="pc-chat-input-area">
+            <textarea
+                id="chatInput"
+                data-chat-input
+                rows="2"
+                placeholder="Ask PlantCare AI or describe your plant's symptoms..."
+                aria-label="Type your question"></textarea>
+
+            <div class="pc-chat-actions">
+                <button type="button" class="pc-icon-button" data-voice-start title="Start speaking">🎤</button>
+                <button type="button" class="pc-icon-button" data-voice-stop disabled title="Stop listening">⏹</button>
+                <button type="button" class="pc-icon-button" data-voice-stop-speaking title="Stop voice response">🔇</button>
+                <button type="button" id="sendMessage" class="pc-send-button">Send ➤</button>
+            </div>
+
+            <div class="voice-status" data-voice-status>
+                Ready. Ask your question.
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Markdown support -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<!-- Safe HTML rendering -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.6/purify.min.js"></script>
+
+<!-- PlantCare voice assistant -->
+<script src="{{ url_for('static', filename='js/voice.js') }}"></script>
+
+<!-- PlantCare chatbot controller -->
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>

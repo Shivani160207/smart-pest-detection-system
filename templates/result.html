@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="{{ current_language }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ t('disease_results') }} | PlantCare AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        try {
+            var pcTheme = localStorage.getItem('pc-theme');
+            if (!pcTheme && window.matchMedia('(prefers-color-scheme: dark)').matches) pcTheme = 'dark';
+            if (pcTheme) document.documentElement.setAttribute('data-theme', pcTheme);
+        } catch (e) {}
+    </script>
+
+    <style>
+        :root {
+            --forest: #123a2b;
+            --forest-2: #1b5a41;
+            --leaf: #2f8f5b;
+            --mint: #e7f1e8;
+            --paper: #f5f8f4;
+            --surface: #ffffff;
+            --surface-2: #fbfdfb;
+            --ink: #1e2f25;
+            --head: #123a2b;
+            --muted: #5d6e63;
+            --line: #d3dfd5;
+            --sun: #e3a21a;
+            --bar-bg: #dfe8e1;
+            --bar-fill: #25834c;
+
+            --ok-bg: #e4f3e7;     --ok-line: #2e7d32;
+            --warn-bg: #fbeed4;   --warn-line: #d98c14;
+            --bad-bg: #fbe4e2;    --bad-line: #c62828;
+
+            --font-head: "Bricolage Grotesque", "Segoe UI", Arial, sans-serif;
+            --font-body: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+        }
+
+        [data-theme="dark"] {
+            --paper: #0d1913;
+            --surface: #15251c;
+            --surface-2: #112019;
+            --ink: #e4efe8;
+            --head: #8fd6ac;
+            --muted: #9db4a5;
+            --line: #2a4234;
+            --mint: #1d3a2b;
+            --bar-bg: #2a4234;
+            --bar-fill: #4cc380;
+
+            --ok-bg: #173325;     --ok-line: #4cc380;
+            --warn-bg: #3b2e12;   --warn-line: #f0b24a;
+            --bad-bg: #3d1f1d;    --bad-line: #ff8f86;
+            color-scheme: dark;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            font-family: var(--font-body);
+            font-size: 16px;
+            line-height: 1.6;
+            background: var(--paper);
+            color: var(--ink);
+        }
+
+        h1, h2, h3 { font-family: var(--font-head); line-height: 1.15; margin: 0; }
+        :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+
+        /* ---------- HEADER ---------- */
+        header {
+            background: var(--forest);
+            color: #ffffff;
+            padding: 14px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .brand { color: #ffffff; text-decoration: none; font-family: var(--font-head); font-size: 24px; font-weight: 700; letter-spacing: -0.01em; }
+
+        .header-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .header-nav a {
+            color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600;
+            padding: 8px 14px; border-radius: 8px;
+        }
+        .header-nav a:hover { background: rgba(255,255,255,.14); }
+
+        .theme-toggle {
+            border: 1px solid rgba(255,255,255,.25); border-radius: 8px; cursor: pointer;
+            background: rgba(255,255,255,.12); color: #ffffff;
+            padding: 8px 12px; font-size: 16px; line-height: 1;
+        }
+        .theme-toggle:hover { background: rgba(255,255,255,.22); }
+
+        /* ---------- PAGE BAND ---------- */
+        .page-hero { background: var(--forest); padding: 36px 6% 96px; }
+        .page-hero-inner { max-width: 1000px; margin: 0 auto; }
+        .page-hero h1 { color: #ffffff; font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.02em; margin-bottom: 10px; }
+        .page-hero p { color: #d3e6da; margin: 0; max-width: 40em; font-size: 17px; }
+
+        .container { width: 92%; max-width: 1000px; margin: -64px auto 50px; position: relative; }
+
+        /* ---------- CARDS ---------- */
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: 0 14px 32px rgba(18,58,43,.12);
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+        .panel > h2 { color: var(--head); font-size: 22px; margin-bottom: 18px; }
+        .panel p { margin: 0 0 12px; }
+        .muted { color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+        /* ---------- PREDICTION ---------- */
+        .result-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px; align-items: start; }
+        .plant-image {
+            display: block; width: 100%; max-height: 380px; object-fit: contain;
+            border-radius: 12px; background: var(--mint); border: 1px solid var(--line);
+        }
+
+        .headline-result {
+            background: var(--mint); border-radius: 14px; padding: 20px; margin-bottom: 14px;
+        }
+        .headline-result .label { color: var(--muted); font-size: 14px; font-weight: 600; margin: 0 0 4px; }
+        .headline-result .name { font-family: var(--font-head); font-size: 28px; font-weight: 700; color: var(--head); line-height: 1.15; margin: 0 0 14px; }
+        .headline-result .conf { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+        .headline-result .conf b { font-family: var(--font-head); font-size: 30px; color: var(--ink); }
+        .headline-result .conf span { color: var(--muted); font-size: 14px; font-weight: 600; }
+
+        .top-predictions { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+        .top-predictions h2 { color: var(--head); font-size: 20px; margin-bottom: 8px; }
+
+        .prediction-item { margin: 18px 0; }
+        .prediction-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+        .prediction-name { font-weight: 600; }
+        .prediction-score { font-weight: 600; color: var(--head); white-space: nowrap; }
+        .bar { height: 10px; border-radius: 999px; background: var(--bar-bg); overflow: hidden; }
+        .bar i { display: block; height: 100%; width: var(--pct, 0%); border-radius: 999px; background: var(--bar-fill); }
+        .top-predictions small { display: block; margin-top: 14px; color: var(--muted); line-height: 1.6; }
+
+        /* ---------- NOTICES ---------- */
+        .notice { padding: 16px 18px; border-radius: 12px; border-left: 5px solid; line-height: 1.65; }
+        .notice strong { display: block; margin-bottom: 4px; font-family: var(--font-head); font-size: 17px; }
+        .notice p { margin: 0; }
+        .notice.success, .notice.higher { background: var(--ok-bg); border-color: var(--ok-line); }
+        .notice.warning, .notice.moderate { background: var(--warn-bg); border-color: var(--warn-line); }
+        .notice.low { background: var(--bad-bg); border-color: var(--bad-line); }
+        .prediction-warning { margin-top: 24px; }
+
+        /* ---------- RECOMMENDATIONS ---------- */
+        .rec-block { padding: 18px 0; border-top: 1px solid var(--line); }
+        .rec-block:first-of-type { border-top: 0; padding-top: 0; }
+        .rec-block h3 { color: var(--head); font-size: 18px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+        .rec-num {
+            flex: none; width: 28px; height: 28px; border-radius: 50%;
+            background: var(--mint); color: var(--head);
+            font-family: var(--font-body); font-size: 14px; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .rec-block ul { margin: 0; padding-left: 22px; line-height: 1.8; }
+        .rec-block p { margin: 0; line-height: 1.8; }
+
+        /* ---------- SCHEDULE ---------- */
+        .schedule-intro { color: var(--muted); line-height: 1.7; }
+        .schedule-stage {
+            border: 1px solid var(--line); border-radius: 12px;
+            padding: 18px 20px; margin: 14px 0 0; background: var(--surface-2);
+        }
+        .schedule-stage h3 { color: var(--head); font-size: 18px; margin: 0 0 8px; }
+        .schedule-timing {
+            display: inline-block; margin: 0 0 10px; padding: 4px 11px; border-radius: 999px;
+            background: var(--mint); color: var(--head); font-size: 13px; font-weight: 600;
+        }
+        .schedule-stage ul { margin: 0; padding-left: 22px; line-height: 1.8; }
+
+        /* ---------- ACTIONS ---------- */
+        .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 4px 0 10px; }
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-height: 44px; padding: 10px 20px; border: 1px solid transparent; border-radius: 10px;
+            font-family: inherit; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer;
+            background: var(--forest-2); color: #ffffff; transition: background .15s;
+        }
+        .btn:hover { background: var(--forest); }
+        .btn-secondary { background: transparent; color: var(--head); border-color: var(--line); }
+        .btn-secondary:hover { background: var(--mint); }
+
+        footer { text-align: center; padding: 26px 15px; background: var(--forest); color: #b9d3c3; font-size: 14px; }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 800px) { .result-layout { grid-template-columns: 1fr; } }
+        @media (max-width: 700px) {
+            header { position: static; padding: 14px 18px; }
+            .page-hero { padding: 28px 18px 90px; }
+            .container { width: 94%; }
+            .panel { padding: 20px; }
+            .actions .btn { flex: 1 1 100%; }
+        }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a class="brand" href="{{ url_for('index') }}">🌿 PlantCare AI</a>
+    <nav class="header-nav" aria-label="Main navigation">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('history') }}">History</a>
+        <a href="{{ url_for('analytics') }}">Analytics</a>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Switch to dark mode">🌙</button>
+    </nav>
+</header>
+
+<section class="page-hero">
+    <div class="page-hero-inner">
+        <h1>{{ t('disease_results') }}</h1>
+        <p>{{ t('analysed_leaf') }}</p>
+    </div>
+</section>
+
+<main class="container">
+
+    <!-- PREDICTION -->
+    <section class="panel">
+        <h2>🔍 {{ t('disease_prediction') }}</h2>
+
+        <div class="result-layout">
+            <img src="{{ image_url }}" alt="{{ t('uploaded_leaf') }}" class="plant-image">
+
+            <div>
+                <div class="headline-result">
+                    <p class="label">{{ t('predicted_disease') }}</p>
+                    <p class="name">{{ prediction }}</p>
+                    <div class="conf">
+                        <b>{{ "%.2f"|format(confidence) }}%</b>
+                        <span>{{ t('model_confidence') }}</span>
+                    </div>
+                </div>
+                <small class="muted">{{ t('score_caveat') }}</small>
+            </div>
+        </div>
+
+        <!-- TOP 3 DISEASE PREDICTIONS -->
+        {% if top_predictions %}
+        <div class="top-predictions">
+            <h2>📊 {{ t('top3_disease') }}</h2>
+            <p class="muted">{{ t('top3_disease_desc') }}</p>
+
+            {% for item in top_predictions %}
+            <div class="prediction-item">
+                <div class="prediction-heading">
+                    <span class="prediction-name">{{ loop.index }}. {{ item.prediction }}</span>
+                    <span class="prediction-score">{{ "%.2f"|format(item.confidence) }}%</span>
+                </div>
+                <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+                     aria-valuenow="{{ item.confidence }}"
+                     aria-label="{{ item.prediction }} model score">
+                    <i style="--pct: {{ item.confidence }}%"></i>
+                </div>
+            </div>
+            {% endfor %}
+
+            <small>{{ t('softmax_note') }}</small>
+        </div>
+        {% endif %}
+
+        <!-- PREDICTION RELIABILITY WARNING -->
+        {% if prediction_warning %}
+        <div class="notice prediction-warning {{ prediction_warning.level }}">
+            <strong>⚠ {{ prediction_warning.title }}</strong>
+            <p>{{ prediction_warning.message }}</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- RECOMMENDATION STATUS -->
+    <section class="panel">
+        <h2>📋 {{ t('recommendation_status') }}</h2>
+
+        {% if recommendation.status == "verified" %}
+            <div class="notice success">
+                <strong>{{ t('recommendation_available') }}</strong>
+                <p>{{ t('management_available') }}</p>
+            </div>
+
+        {% elif recommendation.status == "needs_research" %}
+            <div class="notice warning">
+                <strong>{{ t('research_pending') }}</strong>
+                <p>{{ t('not_verified') }}</p>
+            </div>
+
+        {% else %}
+            <div class="notice warning">
+                <strong>⚠ {{ t('recommendation_information') }}</strong>
+                <p>
+                    {{ recommendation.message
+                       if recommendation.message is defined
+                       else t('additional_verification') }}
+                </p>
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- DISEASE RECOMMENDATIONS -->
+    {% if recommendation.status == "verified" %}
+    <section class="panel recommendations">
+        <h2>🌿 {{ t('disease_management') }}</h2>
+
+        {% if recommendation.symptoms %}
+        <div class="rec-block">
+            <h3><span class="rec-num">1</span> {{ t('symptoms') }}</h3>
+            {% if recommendation.symptoms is string %}
+                <p>{{ recommendation.symptoms }}</p>
+            {% else %}
+                <ul>{% for item in recommendation.symptoms %}<li>{{ item }}</li>{% endfor %}</ul>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if recommendation.cause %}
+        <div class="rec-block">
+            <h3><span class="rec-num">2</span> {{ t('possible_cause') }}</h3>
+            <p>{{ recommendation.cause }}</p>
+        </div>
+        {% endif %}
+
+        {% if recommendation.immediate_management %}
+        <div class="rec-block">
+            <h3><span class="rec-num">3</span> {{ t('immediate_management') }}</h3>
+            {% if recommendation.immediate_management is string %}
+                <p>{{ recommendation.immediate_management }}</p>
+            {% else %}
+                <ul>{% for item in recommendation.immediate_management %}<li>{{ item }}</li>{% endfor %}</ul>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if recommendation.prevention %}
+        <div class="rec-block">
+            <h3><span class="rec-num">4</span> {{ t('prevention_methods') }}</h3>
+            {% if recommendation.prevention is string %}
+                <p>{{ recommendation.prevention }}</p>
+            {% else %}
+                <ul>{% for item in recommendation.prevention %}<li>{{ item }}</li>{% endfor %}</ul>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if recommendation.chemical_safety %}
+        <div class="rec-block">
+            <h3><span class="rec-num">5</span> {{ t('chemical_safety') }}</h3>
+            {% if recommendation.chemical_safety is string %}
+                <p>{{ recommendation.chemical_safety }}</p>
+            {% else %}
+                <ul>{% for item in recommendation.chemical_safety %}<li>{{ item }}</li>{% endfor %}</ul>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if recommendation.follow_up %}
+        <div class="rec-block">
+            <h3><span class="rec-num">6</span> {{ t('follow_up_actions') }}</h3>
+            {% if recommendation.follow_up is string %}
+                <p>{{ recommendation.follow_up }}</p>
+            {% else %}
+                <ul>{% for item in recommendation.follow_up %}<li>{{ item }}</li>{% endfor %}</ul>
+            {% endif %}
+        </div>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <!-- TREATMENT AND MONITORING SCHEDULE -->
+    {% if recommendation.treatment_schedule is defined
+          and recommendation.treatment_schedule
+          and recommendation.treatment_schedule.available
+          and recommendation.treatment_schedule.stages %}
+    <section class="panel">
+        <h2>🗓️ {{ recommendation.treatment_schedule.title
+                    if recommendation.treatment_schedule.title is defined
+                    else "Treatment and Monitoring Schedule" }}</h2>
+
+        <p class="schedule-intro">{{ t('schedule_intro_disease') }}</p>
+
+        {% for stage in recommendation.treatment_schedule.stages %}
+        <div class="schedule-stage">
+            <h3>{{ loop.index }}. {{ stage.stage }}</h3>
+
+            {% if stage.timing %}
+            <span class="schedule-timing">{{ stage.timing }}</span>
+            {% endif %}
+
+            {% if stage.actions %}
+            <ul>
+                {% for action in stage.actions %}
+                <li>{{ action }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    <!-- NAVIGATION AND PDF DOWNLOAD -->
+    <div class="actions">
+        <a href="{{ url_for('download_report', prediction_id=prediction_id) }}" class="btn">
+            {{ t('download_pdf') }}
+        </a>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+            {{ t('back_home') }}
+        </a>
+    </div>
+
+</main>
+
+<footer>PlantCare AI | Smart Plant Health Monitoring System</footer>
+
+<script>
+(function () {
+    // Theme toggle (shares the 'pc-theme' key with the other pages)
+    var root = document.documentElement;
+    var toggle = document.getElementById("theme-toggle");
+
+    function applyTheme(theme) {
+        root.setAttribute("data-theme", theme);
+        toggle.textContent = theme === "dark" ? "☀️" : "🌙";
+        toggle.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+        toggle.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+    }
+    applyTheme(root.getAttribute("data-theme") || "light");
+
+    toggle.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try { localStorage.setItem("pc-theme", next); } catch (e) {}
+    });
+})();
+</script>
+{% include 'chatbot_widget.html' %}
+</body>
+</html>

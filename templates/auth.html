@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{{ 'Create account' if mode == 'register' else 'Sign in' }} | PlantCare AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #050c09;
+            --bg-2: #08120e;
+            --panel: #0b1712;
+            --panel-2: #0f1f18;
+            --line: #17302a;
+            --line-2: #1f4236;
+            --green: #10e08a;
+            --green-dim: #0a9e64;
+            --amber: #f5a30f;
+            --amber-dim: #a56d08;
+            --ink: #e8f3ed;
+            --muted: #8aa497;
+            --danger: #ff6b4a;
+            --font-head: "Space Grotesk", "Segoe UI", Arial, sans-serif;
+            --font-mono: "JetBrains Mono", "Consolas", monospace;
+        }
+
+        * { box-sizing: border-box; }
+
+        body.auth-page {
+            margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+            font-family: var(--font-head); font-size: 16px; line-height: 1.6; color: var(--ink);
+            background:
+                radial-gradient(800px 520px at 20% 40%, rgba(16,224,138,.10), transparent 60%),
+                radial-gradient(600px 400px at 90% 10%, rgba(245,163,15,.05), transparent 60%),
+                var(--bg);
+        }
+        h1, h2 { margin: 0; line-height: 1.1; letter-spacing: -0.02em; }
+        :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+        /* ---------- TOP BAR ---------- */
+        .topbar {
+            display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+            padding: 14px 32px; border-bottom: 1px solid var(--line); background: rgba(5,12,9,.85);
+        }
+        .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+        .brand-mark {
+            width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 18px;
+            background: linear-gradient(135deg, var(--green), #0a7d50); box-shadow: 0 0 18px rgba(16,224,138,.35);
+        }
+        .brand strong { display: block; font-size: 17px; line-height: 1.2; }
+        .brand small { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+        .topbar-status { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+        .topbar-status b { color: var(--green); font-weight: 500; }
+
+        /* ---------- LAYOUT ---------- */
+        .auth-shell {
+            flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 48px 32px;
+            display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 56px; align-items: center;
+        }
+
+        /* ---------- INTRO ---------- */
+        .net-tag {
+            display: inline-block; font-family: var(--font-mono); font-size: 11px; padding: 6px 12px; margin-bottom: 22px;
+            border-radius: 6px; border: 1px solid var(--line-2); color: var(--green); background: rgba(16,224,138,.06);
+        }
+        .auth-intro h1 { font-size: clamp(38px, 5.4vw, 58px); font-weight: 700; margin-bottom: 18px; }
+        .auth-intro h1 span { color: var(--green); }
+        .auth-intro > p { max-width: 34em; color: var(--muted); font-size: 16.5px; margin: 0 0 26px; }
+
+        .intro-points { display: grid; gap: 10px; max-width: 520px; margin-bottom: 24px; }
+        .intro-points div {
+            display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px;
+            background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+        }
+        .point-icon {
+            flex: none; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center;
+            font-size: 12px; font-weight: 700; color: var(--green);
+            background: rgba(16,224,138,.1); border: 1px solid rgba(16,224,138,.4);
+        }
+        .intro-points strong { display: block; font-size: 14.5px; }
+        .intro-points small { color: var(--muted); font-size: 12.5px; }
+
+        .telemetry {
+            display: flex; align-items: center; gap: 18px; flex-wrap: wrap; max-width: 520px; padding: 14px 16px;
+            border: 1px solid var(--amber-dim); border-radius: 12px; background: rgba(245,163,15,.05);
+            font-family: var(--font-mono); font-size: 11px; color: var(--muted);
+        }
+        .telemetry .st { color: var(--green); font-weight: 700; }
+        .telemetry .st::before {
+            content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 8px;
+            background: var(--green); box-shadow: 0 0 8px var(--green);
+        }
+
+        /* ---------- FORM CARD ---------- */
+        .auth-card {
+            position: relative; padding: 32px; border-radius: 18px; background: var(--panel);
+            border: 1px solid var(--line-2); box-shadow: 0 0 60px rgba(16,224,138,.08);
+        }
+        .auth-card::before {
+            content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+            background: linear-gradient(90deg, var(--green), transparent 70%); border-radius: 18px 18px 0 0;
+        }
+        .mobile-brand { display: none; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 18px; }
+        .mobile-brand .brand-mark { width: 30px; height: 30px; font-size: 15px; }
+
+        .eyebrow { font-family: var(--font-mono); font-size: 11px; color: var(--green); display: block; margin-bottom: 8px; }
+        .auth-card h2 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+        .auth-subtitle { color: var(--muted); font-size: 14.5px; margin: 0 0 20px; }
+
+        .error {
+            margin-bottom: 16px; padding: 12px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+            color: var(--danger); background: rgba(255,107,74,.1); border: 1px solid rgba(255,107,74,.45);
+        }
+
+        .auth-form label {
+            display: block; margin: 16px 0 7px; font-family: var(--font-mono); font-size: 11px; color: var(--muted);
+        }
+        .auth-form input, .auth-form select {
+            width: 100%; min-height: 46px; padding: 10px 14px; font-family: inherit; font-size: 15px;
+            color: var(--ink); background: var(--bg-2); border: 1px solid var(--line-2); border-radius: 10px;
+            color-scheme: dark; transition: border-color .15s, box-shadow .15s;
+        }
+        .auth-form input::placeholder { color: #5b7266; }
+        .auth-form input:focus, .auth-form select:focus {
+            outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(16,224,138,.15);
+        }
+        .auth-form small { display: block; margin-top: 8px; color: var(--muted); font-size: 12.5px; }
+
+        .auth-submit {
+            width: 100%; margin-top: 24px; padding: 14px; border: 0; border-radius: 10px; cursor: pointer;
+            font-family: inherit; font-size: 15px; font-weight: 700; color: #03110a;
+            background: var(--green); box-shadow: 0 0 24px rgba(16,224,138,.3);
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            transition: filter .15s, transform .15s;
+        }
+        .auth-submit:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+        .auth-switch { text-align: center; color: var(--muted); font-size: 14px; margin: 18px 0 0; }
+        .auth-switch a { color: var(--green); font-weight: 600; text-decoration: none; }
+        .auth-switch a:hover { text-decoration: underline; }
+
+        .expert-note {
+            margin-top: 18px; padding: 12px 14px; border-radius: 10px; font-size: 12.5px; color: var(--muted);
+            background: var(--panel-2); border: 1px solid var(--line); border-left: 3px solid var(--amber);
+        }
+        .expert-note strong { color: var(--amber); font-size: 13px; }
+
+        .secure-note {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            margin: 18px 0 0; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
+        }
+
+        /* ---------- FOOTER ---------- */
+        .statusbar {
+            display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 22px; padding: 10px 32px;
+            border-top: 1px solid var(--line); background: var(--bg-2);
+            font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
+        }
+        .statusbar .ok { color: var(--green); }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 920px) {
+            .auth-shell { grid-template-columns: 1fr; gap: 36px; padding: 32px 20px; }
+            .auth-card { order: -1; }
+            .telemetry { display: none; }
+        }
+        @media (max-width: 560px) {
+            .topbar { padding: 12px 18px; }
+            .topbar-status { display: none; }
+            .auth-intro .brand { display: none; }
+            .mobile-brand { display: flex; }
+            .auth-card { padding: 22px; }
+            .statusbar { padding: 10px 18px; }
+        }
+    </style>
+</head>
+
+<body class="auth-page">
+
+<header class="topbar">
+    <a class="brand" href="{{ url_for('login') }}">
+        <span class="brand-mark">🌱</span>
+        <span><strong>PlantCare AI</strong><small>Smart Plant Health System</small></span>
+    </a>
+    <div class="topbar-status">● <b>SYSTEM ONLINE</b></div>
+</header>
+
+<main class="auth-shell">
+
+    <!-- LEFT INTRODUCTION SECTION -->
+    <section class="auth-intro">
+
+        <span class="net-tag">● SECURE SIGN-IN</span>
+
+        <h1>
+            Healthier plants.
+            <br>
+            <span>Smarter decisions.</span>
+        </h1>
+
+        <p>
+            Detect plant diseases and pests, explore treatment
+            guidance, and get expert support when a prediction
+            needs a second look.
+        </p>
+
+        <div class="intro-points">
+            <div>
+                <span class="point-icon">✓</span>
+                <span>
+                    <strong>AI-powered disease detection</strong>
+                    <small>Upload a leaf photo and get the top likely matches.</small>
+                </span>
+            </div>
+            <div>
+                <span class="point-icon">✓</span>
+                <span>
+                    <strong>Pest identification and guidance</strong>
+                    <small>Pick your crop, upload a close-up and get management advice.</small>
+                </span>
+            </div>
+            <div>
+                <span class="point-icon">✓</span>
+                <span>
+                    <strong>Expert review for uncertain results</strong>
+                    <small>Agricultural experts can take a second look when needed.</small>
+                </span>
+            </div>
+        </div>
+
+        <div class="telemetry">
+            <span class="st">SERVICE ONLINE</span>
+            <span>Disease and pest detection</span>
+            <span>Expert review available</span>
+        </div>
+
+    </section>
+
+
+    <!-- RIGHT AUTHENTICATION SECTION -->
+    <section class="auth-content">
+
+        <div class="auth-card">
+
+            <div class="mobile-brand">
+                <span class="brand-mark">🌱</span>
+                PlantCare AI
+            </div>
+
+            {% if mode == 'register' %}
+
+                <span class="eyebrow">GET STARTED</span>
+                <h2>Create your account</h2>
+                <p class="auth-subtitle">
+                    Register as a client or agricultural expert
+                    to access PlantCare AI.
+                </p>
+
+            {% else %}
+
+                <span class="eyebrow">WELCOME BACK</span>
+                <h2>Sign in to continue</h2>
+                <p class="auth-subtitle">
+                    Choose your account type and enter your credentials.
+                </p>
+
+            {% endif %}
+
+
+            {% if error %}
+                <div class="error" role="alert">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+
+            <form method="post" class="auth-form">
+
+                {% if mode == 'register' %}
+
+                    <!-- FULL NAME -->
+                    <label for="name">FULL NAME</label>
+                    <input
+                        id="name"
+                        name="name"
+                        type="text"
+                        placeholder="Enter your full name"
+                        required
+                        maxlength="100"
+                        autocomplete="name"
+                    >
+
+                    <!-- ACCOUNT TYPE -->
+                    <label for="role">REGISTER AS</label>
+                    <select
+                        id="role"
+                        name="role"
+                        onchange="toggleExpertKey()"
+                        required
+                    >
+                        <option value="client">Client</option>
+                        <option value="expert">Agricultural Expert</option>
+                    </select>
+
+                    <!-- EXPERT INVITATION KEY -->
+                    <div id="expertKeySection" style="display:none;">
+                        <label for="expert_key">EXPERT INVITATION KEY</label>
+                        <input
+                            id="expert_key"
+                            name="expert_key"
+                            type="password"
+                            placeholder="Enter your secret invitation key"
+                            autocomplete="off"
+                        >
+                        <small>
+                            Enter the private invitation key provided
+                            by the PlantCare AI administrator.
+                        </small>
+                    </div>
+
+                {% else %}
+
+                    <!-- LOGIN ACCOUNT TYPE -->
+                    <label for="role">SIGN IN AS</label>
+                    <select id="role" name="role" required>
+                        <option value="client">Client</option>
+                        <option value="expert">Agricultural Expert</option>
+                    </select>
+
+                {% endif %}
+
+
+                <!-- EMAIL -->
+                <label for="email">EMAIL ADDRESS</label>
+                <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    placeholder="you@example.com"
+                    required
+                    autocomplete="username"
+                >
+
+
+                <!-- PASSWORD -->
+                <label for="password">PASSWORD</label>
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    placeholder="{{ 'Create a password (at least 8 characters)' if mode == 'register' else 'Enter your password' }}"
+                    required
+                    {% if mode == 'register' %}
+                        minlength="8"
+                    {% endif %}
+                    autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}"
+                >
+
+
+                <!-- SUBMIT BUTTON -->
+                <button class="auth-submit" type="submit">
+                    {% if mode == 'register' %}
+                        Create account
+                    {% else %}
+                        Sign in
+                    {% endif %}
+                    <span>→</span>
+                </button>
+
+            </form>
+
+
+            <!-- ACCOUNT SWITCH -->
+            {% if mode == 'register' %}
+
+                <p class="auth-switch">
+                    Already have an account?
+                    <a href="{{ url_for('login') }}">Sign in</a>
+                </p>
+
+            {% else %}
+
+                <p class="auth-switch">
+                    New to PlantCare AI?
+                    <a href="{{ url_for('register') }}">Create an account</a>
+                </p>
+
+            {% endif %}
+
+
+            <!-- EXPERT INFORMATION -->
+            {% if mode == 'register' %}
+
+                <div class="expert-note">
+                    <strong>Expert registration</strong><br>
+                    Agricultural experts can register using
+                    the private invitation key provided by
+                    the PlantCare AI administrator.
+                </div>
+
+            {% else %}
+
+                <div class="expert-note">
+                    <strong>Expert access</strong><br>
+                    Agricultural experts can sign in using
+                    their registered expert email and password.
+                </div>
+
+            {% endif %}
+
+
+            <p class="secure-note">
+                <span>🔒</span>
+                Your account is protected with password hashing.
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
+<div class="statusbar">
+    <span><span class="ok">● SYSTEM ONLINE</span> &nbsp; Inference engine: active</span>
+    <span>PlantCare AI | Smart Plant Health Monitoring System</span>
+</div>
+
+
+<!-- EXPERT KEY VISIBILITY SCRIPT -->
+{% if mode == 'register' %}
+<script>
+function toggleExpertKey() {
+    const role = document.getElementById("role").value;
+    const section = document.getElementById("expertKeySection");
+    const keyInput = document.getElementById("expert_key");
+
+    if (role === "expert") {
+        section.style.display = "block";
+        keyInput.required = true;
+    } else {
+        section.style.display = "none";
+        keyInput.required = false;
+        keyInput.value = "";
+    }
+}
+</script>
+{% endif %}
+
+</body>
+</html>

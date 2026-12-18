@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Review Complaint | PlantCare AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            background: #f4f8f3;
+            font-family: Arial, sans-serif;
+            color: #263d30;
+        }
+
+        .nav {
+            background: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,.05);
+        }
+
+        .brand {
+            color: #176b42;
+            font-size: 23px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .nav a:last-child {
+            color: #405348;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 850px;
+            width: 90%;
+            margin: 40px auto;
+        }
+
+        h1 {
+            color: #174b32;
+            font-size: 30px;
+        }
+
+        .subtitle {
+            color: #718078;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 27px;
+            border: 1px solid #e1eae2;
+            border-radius: 14px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 15px rgba(0,0,0,.04);
+        }
+
+        .card h2 {
+            color: #20583a;
+            font-size: 19px;
+            margin-top: 0;
+        }
+
+        .details {
+            line-height: 2;
+            color: #52665a;
+            font-size: 14px;
+        }
+
+        .description {
+            background: #f5f8f5;
+            padding: 17px;
+            border-radius: 8px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 9px;
+            color: #294b37;
+        }
+
+        textarea, select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            border: 1px solid #d7e2d9;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        textarea:focus, select:focus {
+            outline: none;
+            border-color: #258052;
+            box-shadow: 0 0 0 3px rgba(37,128,82,.1);
+        }
+
+        .submit-btn {
+            background: #1d704c;
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: #154c37;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #176b42;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .status-note {
+            font-size: 12px;
+            color: #718078;
+            margin-top: 7px;
+        }
+
+        @media(max-width:600px) {
+            .card {
+                padding: 19px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="nav">
+    <a href="/" class="brand">🌱 PlantCare AI</a>
+
+    <a href="{{ url_for('logout') }}">Logout</a>
+</nav>
+
+
+<main class="container">
+
+    <a href="{{ url_for('expert_complaints') }}" class="back">
+        ← Back to Complaints
+    </a>
+
+    <h1>Review Complaint #{{ complaint['id'] }}</h1>
+
+    <p class="subtitle">
+        Investigate the client's issue and provide an appropriate response.
+    </p>
+
+
+    <section class="card">
+
+        <h2>Client Information</h2>
+
+        <div class="details">
+            <b>Client Name:</b>
+            {{ complaint['client_name'] }}
+
+            <br>
+
+            <b>Email:</b>
+            {{ complaint['client_email'] }}
+
+            <br>
+
+            <b>Category:</b>
+            {{ complaint['category'] }}
+
+            <br>
+
+            <b>Current Status:</b>
+            {{ complaint['status'] }}
+
+            <br>
+
+            <b>Submitted:</b>
+            {{ complaint['created_at'] }}
+
+            {% if complaint['related_ticket_id'] %}
+                <br>
+                <b>Related Ticket:</b>
+                #{{ complaint['related_ticket_id'] }}
+            {% endif %}
+        </div>
+
+    </section>
+
+
+    <section class="card">
+
+        <h2>Client Complaint</h2>
+
+        <div class="description">
+            {{ complaint['description'] }}
+        </div>
+
+    </section>
+
+
+    <section class="card">
+
+        <h2>Expert Review and Resolution</h2>
+
+        <form method="POST"
+              action="{{ url_for('expert_complaint',
+                                complaint_id=complaint['id']) }}">
+
+            <div class="form-group">
+
+                <label for="expert_response">
+                    Expert Response *
+                </label>
+
+                <textarea
+                    id="expert_response"
+                    name="expert_response"
+                    required
+                    maxlength="3000"
+                    placeholder="Write your response to the client...">{{ complaint['expert_response'] or '' }}</textarea>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="resolution">
+                    Resolution / Action Taken
+                </label>
+
+                <textarea
+                    id="resolution"
+                    name="resolution"
+                    maxlength="3000"
+                    placeholder="Describe the resolution or action taken...">{{ complaint['resolution'] or '' }}</textarea>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="status">
+                    Update Complaint Status *
+                </label>
+
+                <select id="status" name="status" required>
+
+                    <option value="In Review"
+                        {{ 'selected' if complaint['status'] == 'In Review' else '' }}>
+                        In Review
+                    </option>
+
+                    <option value="Resolved"
+                        {{ 'selected' if complaint['status'] == 'Resolved' else '' }}>
+                        Resolved
+                    </option>
+
+                    <option value="Rejected"
+                        {{ 'selected' if complaint['status'] == 'Rejected' else '' }}>
+                        Rejected
+                    </option>
+
+                </select>
+
+                <p class="status-note">
+                    Select Resolved only after the issue has been addressed.
+                </p>
+
+            </div>
+
+
+            <button type="submit" class="submit-btn">
+                Submit Expert Review
+            </button>
+
+        </form>
+
+    </section>
+
+</main>
+{% include 'chatbot_widget.html' %}
+</body>
+</html>

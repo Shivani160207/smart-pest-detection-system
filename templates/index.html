@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="{{ current_language }}" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlantCare AI | Smart Plant Health System</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #050c09;
+            --bg-2: #08120e;
+            --panel: #0b1712;
+            --panel-2: #0f1f18;
+            --line: #17302a;
+            --line-2: #1f4236;
+            --green: #10e08a;
+            --green-dim: #0a9e64;
+            --amber: #f5a30f;
+            --amber-dim: #a56d08;
+            --ink: #e8f3ed;
+            --muted: #8aa497;
+            --danger: #ff6b4a;
+            --font-head: "Space Grotesk", "Segoe UI", Arial, sans-serif;
+            --font-mono: "JetBrains Mono", "Consolas", monospace;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            font-family: var(--font-head);
+            font-size: 16px;
+            line-height: 1.6;
+            color: var(--ink);
+            background:
+                radial-gradient(900px 500px at 85% -5%, rgba(16,224,138,.10), transparent 60%),
+                radial-gradient(700px 400px at 0% 30%, rgba(245,163,15,.05), transparent 60%),
+                var(--bg);
+        }
+
+        h1, h2, h3 { margin: 0; line-height: 1.12; letter-spacing: -0.02em; }
+        a { color: inherit; }
+        :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+        .mono { font-family: var(--font-mono); }
+
+        .skip-link {
+            position: absolute; left: 12px; top: -60px; z-index: 100;
+            background: var(--green); color: #03110a; padding: 10px 14px;
+            border-radius: 8px; font-weight: 700;
+        }
+        .skip-link:focus { top: 12px; }
+
+        .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+        /* ---------- HEADER ---------- */
+        header {
+            position: sticky; top: 0; z-index: 50;
+            background: rgba(5,12,9,.88);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--line);
+        }
+        .header-inner {
+            max-width: 1180px; margin: 0 auto; padding: 12px 24px;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 16px; flex-wrap: wrap;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand-logo {
+            width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+            background: linear-gradient(135deg, var(--green), #0a7d50);
+            font-size: 20px; box-shadow: 0 0 18px rgba(16,224,138,.35);
+        }
+        .brand h1 { font-size: 18px; letter-spacing: -0.01em; }
+        .brand p { margin: 0; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+        .header-nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+        .header-nav a {
+            text-decoration: none; font-size: 13.5px; font-weight: 500; color: var(--muted);
+            padding: 7px 12px; border-radius: 8px; border: 1px solid transparent;
+            transition: color .15s, background .15s;
+        }
+        .header-nav a:hover { color: var(--ink); background: var(--panel-2); }
+        .header-nav a.active { color: var(--green); background: rgba(16,224,138,.10); border-color: rgba(16,224,138,.35); }
+        .header-nav a.logout-btn { color: var(--amber); }
+
+        .language-form { display: flex; align-items: center; gap: 6px; margin-left: 6px; }
+        .language-form label { margin: 0; font-size: 12px; color: var(--muted); font-weight: 500; }
+        .language-form select {
+            width: auto; min-width: 104px; padding: 6px 10px; font-size: 13px;
+            background: var(--panel); color: var(--ink); border: 1px solid var(--line-2); border-radius: 8px;
+        }
+
+        .header-tag {
+            font-family: var(--font-mono); font-size: 11px; padding: 6px 12px;
+            border-radius: 999px; border: 1px solid var(--line-2); color: var(--green);
+            background: rgba(16,224,138,.06);
+        }
+        .header-tag::before {
+            content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+            background: var(--green); margin-right: 8px; box-shadow: 0 0 8px var(--green);
+        }
+
+        /* ---------- HERO ---------- */
+        .hero { padding: 72px 0 56px; }
+        .hero-inner {
+            display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center;
+        }
+        .hero-tag {
+            display: inline-block; font-family: var(--font-mono); font-size: 11px;
+            padding: 6px 12px; border-radius: 6px; margin-bottom: 22px;
+            border: 1px solid var(--line-2); color: var(--green); background: rgba(16,224,138,.06);
+        }
+        .hero h2 { font-size: clamp(36px, 5.2vw, 60px); font-weight: 700; margin-bottom: 20px; }
+        .hero h2 .g { color: var(--green); }
+        .hero h2 .a { color: var(--amber); }
+        .hero p { max-width: 34em; color: var(--muted); font-size: 17px; margin: 0 0 28px; }
+
+        .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 26px; }
+        .btn-link {
+            display: inline-block; text-decoration: none; font-weight: 600; font-size: 14px;
+            padding: 12px 20px; border-radius: 10px; font-family: var(--font-head);
+            transition: transform .15s, box-shadow .15s;
+        }
+        .btn-link:hover { transform: translateY(-1px); }
+        .btn-green { background: var(--green); color: #03110a; box-shadow: 0 0 22px rgba(16,224,138,.3); }
+        .btn-amber { background: var(--amber); color: #1a1000; box-shadow: 0 0 22px rgba(245,163,15,.25); }
+
+        .hero-models { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .hero-models .lbl { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+        .pill {
+            font-family: var(--font-mono); font-size: 11px; padding: 4px 10px;
+            border-radius: 6px; background: var(--panel-2); border: 1px solid var(--line-2); color: var(--ink);
+        }
+
+        /* scanner: the memorable element */
+        .scanner {
+            position: relative; aspect-ratio: 1 / 1; max-width: 430px; width: 100%; margin: 0 auto;
+            border-radius: 18px; overflow: hidden;
+            border: 1px solid var(--line-2);
+            background:
+                linear-gradient(rgba(16,224,138,.06) 1px, transparent 1px) 0 0 / 28px 28px,
+                linear-gradient(90deg, rgba(16,224,138,.06) 1px, transparent 1px) 0 0 / 28px 28px,
+                radial-gradient(circle at 50% 45%, #0f3d29, #06130d 75%);
+            box-shadow: 0 0 60px rgba(16,224,138,.12);
+        }
+        .scanner svg.leaf { position: absolute; inset: 12%; width: 76%; height: 76%; filter: drop-shadow(0 0 18px rgba(16,224,138,.5)); }
+        .scanner .corner { position: absolute; width: 30px; height: 30px; border: 2px solid var(--green); }
+        .scanner .tl { top: 14px; left: 14px; border-right: 0; border-bottom: 0; }
+        .scanner .tr { top: 14px; right: 14px; border-left: 0; border-bottom: 0; }
+        .scanner .bl { bottom: 14px; left: 14px; border-right: 0; border-top: 0; }
+        .scanner .br { bottom: 14px; right: 14px; border-left: 0; border-top: 0; }
+        .scanner .beam {
+            position: absolute; left: 14px; right: 14px; height: 2px; top: 16%;
+            background: linear-gradient(90deg, transparent, var(--green), transparent);
+            box-shadow: 0 0 18px 4px rgba(16,224,138,.5);
+            animation: sweep 3.6s ease-in-out infinite;
+        }
+        .scanner .spot {
+            position: absolute; width: 12px; height: 12px; border-radius: 50%;
+            background: var(--danger); box-shadow: 0 0 0 5px rgba(255,107,74,.25);
+        }
+        .spot.s1 { top: 46%; left: 38%; }
+        .spot.s2 { top: 58%; left: 60%; }
+        .hud { position: absolute; font-family: var(--font-mono); font-size: 10.5px; color: var(--green); }
+        .hud.top { top: 18px; left: 52px; right: 52px; display: flex; justify-content: space-between; }
+        .hud.bottom {
+            bottom: 18px; left: 18px; right: 18px; display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 8px; text-align: center;
+        }
+        .hud.bottom div { padding: 6px; border: 1px solid var(--line-2); border-radius: 6px; background: rgba(5,12,9,.7); }
+        .hud.bottom b { display: block; color: var(--ink); font-size: 12px; }
+        .hud.bottom .warn b { color: var(--amber); }
+
+        @keyframes sweep { 0%, 100% { top: 16%; } 50% { top: 78%; } }
+
+        /* ---------- STATS ---------- */
+        .stats {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 72px;
+        }
+        .stat {
+            display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+            padding: 18px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+        }
+        .stat .k { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+        .stat .v { font-size: 30px; font-weight: 700; color: var(--green); margin: 4px 0; letter-spacing: -0.02em; }
+        .stat .d { font-size: 12px; color: var(--muted); }
+        .stat .ic {
+            width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; flex: none;
+            background: rgba(16,224,138,.08); border: 1px solid var(--line-2); font-size: 16px;
+        }
+
+        /* ---------- SECTION HEAD ---------- */
+        .sec-head { margin-bottom: 26px; }
+        .sec-head .tagline { font-family: var(--font-mono); font-size: 11px; color: var(--green); margin-bottom: 8px; display: block; }
+        .sec-head h2 { font-size: clamp(26px, 3.4vw, 38px); font-weight: 700; margin-bottom: 8px; }
+        .sec-head p { margin: 0; color: var(--muted); max-width: 42em; }
+        .sec-head.center { text-align: center; }
+        .sec-head.center p { margin: 0 auto; }
+
+        /* ---------- DIAGNOSTIC CARDS ---------- */
+        .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: stretch; }
+
+        .card {
+            --accent: var(--green);
+            --accent-dim: var(--green-dim);
+            min-width: 0; display: flex; flex-direction: column;
+            background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 26px;
+            position: relative;
+        }
+        .card::before {
+            content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+            background: linear-gradient(90deg, var(--accent), transparent 70%);
+            border-radius: 16px 16px 0 0;
+        }
+        .pest-card { --accent: var(--amber); --accent-dim: var(--amber-dim); }
+
+        .card-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+        .card-icon {
+            flex: none; width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center;
+            font-size: 22px; background: color-mix(in srgb, var(--accent) 12%, transparent);
+            border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+        }
+        .card h2 { font-size: 21px; color: var(--ink); }
+        .card-id { margin-left: auto; font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+        .card > p { color: var(--muted); margin: 0 0 14px; font-size: 14.5px; }
+
+        .feature-list {
+            list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 8px;
+            grid-template-columns: 1fr 1fr; font-size: 13px; color: var(--ink);
+        }
+        .feature-list li {
+            padding: 8px 10px 8px 28px; position: relative; background: var(--panel-2);
+            border: 1px solid var(--line); border-radius: 8px;
+        }
+        .feature-list li::before {
+            content: ""; position: absolute; left: 11px; top: 11px; width: 5px; height: 9px;
+            border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(40deg);
+        }
+
+        form.upload { margin-top: auto; }
+
+        label { display: block; font-weight: 600; margin: 16px 0 8px; font-size: 13.5px; color: var(--ink); }
+
+        select, input[type="file"] {
+            width: 100%; padding: 11px 12px; font-size: 14px; font-family: inherit;
+            border: 1px solid var(--line-2); border-radius: 10px; background: var(--bg-2); color: var(--ink);
+        }
+
+        .dropzone {
+            position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 4px; text-align: center; min-height: 170px; padding: 18px;
+            border: 1.5px dashed var(--line-2); border-radius: 14px; background: var(--bg-2);
+            color: var(--muted); cursor: pointer; overflow: hidden;
+            transition: border-color .15s, background .15s;
+        }
+        .dropzone:hover, .dropzone.is-over {
+            border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--bg-2));
+        }
+        .dropzone:focus-within { outline: 2px solid var(--amber); outline-offset: 2px; }
+        .dropzone.has-file { border-style: solid; border-color: var(--accent-dim); }
+
+        .dropzone input[type="file"] {
+            position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0; border: 0;
+        }
+        .dz-icon {
+            width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 22px;
+            background: color-mix(in srgb, var(--accent) 12%, transparent);
+            border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); margin-bottom: 6px;
+        }
+        .dz-title { font-weight: 600; color: var(--ink); }
+        .dz-hint { font-family: var(--font-mono); font-size: 11px; }
+
+        .dz-preview { display: none; width: 100%; align-items: center; gap: 14px; text-align: left; }
+        .has-file .dz-preview { display: flex; }
+        .has-file .dz-empty { display: none; }
+        .dz-preview img {
+            width: 88px; height: 88px; object-fit: cover; border-radius: 10px; flex: none; border: 1px solid var(--line-2);
+        }
+        .dz-name { font-weight: 600; color: var(--ink); word-break: break-all; }
+        .dz-size { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+        .dz-change { font-size: 13px; color: var(--accent); font-weight: 600; }
+
+        .field-error { color: var(--danger); font-size: 13px; font-weight: 600; margin: 8px 0 0; }
+        .field-warn {
+            display: none; margin: 8px 0 0; padding: 8px 12px; border-radius: 8px;
+            background: rgba(245,163,15,.12); border: 1px solid var(--amber-dim); color: var(--amber); font-size: 13px;
+        }
+        .field-warn.show { display: block; }
+        .note { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin: 8px 0 0; }
+
+        button {
+            width: 100%; border: none; cursor: pointer; margin-top: 16px; padding: 14px;
+            border-radius: 10px; font-size: 14px; font-weight: 700; font-family: var(--font-head);
+            background: var(--green); color: #03110a; transition: filter .15s, transform .15s;
+        }
+        button:hover { filter: brightness(1.08); }
+        .pest-card button[type="submit"] { background: var(--amber); color: #1a1000; }
+        button[disabled] { opacity: .7; cursor: progress; }
+        button .spinner {
+            display: none; width: 14px; height: 14px; margin-right: 9px; vertical-align: -2px;
+            border: 2px solid rgba(0,0,0,.3); border-top-color: #000; border-radius: 50%;
+            animation: spin .8s linear infinite;
+        }
+        button.loading .spinner { display: inline-block; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .upload-actions { display: none; margin-top: 10px; }
+        @media (pointer: coarse) { .upload-actions { display: flex; } }
+        .btn-secondary {
+            width: auto; margin: 0; padding: 9px 16px; font-size: 13px;
+            background: transparent; color: var(--accent); border: 1px solid var(--line-2);
+        }
+        .btn-secondary:hover { background: var(--panel-2); }
+
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .chip {
+            width: auto; margin: 0; padding: 6px 12px; font-size: 12.5px; font-weight: 600; border-radius: 999px;
+            background: var(--panel-2); color: var(--ink); border: 1px solid var(--line-2);
+        }
+        .chip:hover { border-color: var(--amber); }
+        .chip.active, .chip.active:hover { background: var(--amber); color: #1a1000; border-color: var(--amber); }
+
+        /* ---------- HOW IT WORKS ---------- */
+        .flow { padding: 84px 0 0; }
+        .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; position: relative; }
+        .step {
+            padding: 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; position: relative;
+        }
+        .step:not(:last-child)::after {
+            content: ""; position: absolute; top: 40px; right: -16px; width: 16px; height: 1px; background: var(--line-2);
+        }
+        .step .num { font-family: var(--font-mono); font-size: 13px; color: var(--green); font-weight: 700; }
+        .step .tag { float: right; font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+        .step h3 { font-size: 17px; margin: 14px 0 6px; }
+        .step p { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+        /* ---------- PROTOCOLS + ADVISORY ---------- */
+        .lower { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 22px; margin-top: 64px; }
+        .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 26px; }
+        .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+        .panel h2 { font-size: 20px; }
+        .panel-head .tagline { font-family: var(--font-mono); font-size: 10.5px; color: var(--green); }
+        .panel > p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+        .protocols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .protocol {
+            padding: 16px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px;
+        }
+        .protocol .em { font-size: 20px; }
+        .protocol h3 { font-size: 14.5px; margin: 8px 0 4px; }
+        .protocol p { margin: 0; font-size: 12.5px; color: var(--muted); }
+        .spec { margin-top: 14px; font-family: var(--font-mono); font-size: 11px; color: var(--green); }
+
+        .alert-panel { border-color: var(--amber-dim); background: linear-gradient(180deg, rgba(245,163,15,.08), var(--panel) 60%); }
+        .alert-panel .tagline { color: var(--amber); }
+        .alert-panel h3 { font-size: 20px; margin: 10px 0 8px; }
+        .alert-panel p { font-size: 13.5px; color: var(--muted); margin: 0 0 12px; }
+        .alert-panel .btn-amber-outline {
+            width: 100%; margin: 6px 0 12px; padding: 11px; font-size: 12.5px;
+            background: rgba(245,163,15,.12); color: var(--amber); border: 1px solid var(--amber-dim);
+        }
+        .alert-panel .upd { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); text-align: right; }
+
+        .home-advisory {
+            margin-top: 22px; padding: 16px 20px; border-radius: 12px;
+            background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--amber);
+        }
+        .home-advisory strong { color: var(--amber); font-size: 14px; }
+        .home-advisory p { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; }
+
+        /* ---------- FOOTER ---------- */
+        .statusbar {
+            margin-top: 72px; border-top: 1px solid var(--line); background: var(--bg-2);
+            font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
+        }
+        .statusbar .wrap { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 10px; padding-bottom: 10px; }
+        .statusbar .ok { color: var(--green); }
+        footer { border-top: 1px solid var(--line); padding: 26px 0; }
+        footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; align-items: center; }
+        footer p { margin: 0; font-size: 13px; color: var(--muted); }
+        footer .footer-subtitle { font-family: var(--font-mono); font-size: 11px; }
+
+        /* ---------- BUSY OVERLAY ---------- */
+        .busy {
+            position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center;
+            background: rgba(3, 8, 6, .88); padding: 20px;
+        }
+        .busy.show { display: flex; }
+        .busy-box {
+            background: var(--panel); text-align: center; padding: 34px 40px; border-radius: 18px;
+            max-width: 340px; border: 1px solid var(--line-2); box-shadow: 0 0 50px rgba(16,224,138,.15);
+        }
+        .busy-box .leaf-pulse { font-size: 50px; display: block; animation: pulse 1.4s ease-in-out infinite; }
+        .busy-box strong { display: block; font-size: 19px; margin: 10px 0 4px; }
+        .busy-box span { color: var(--muted); font-size: 14px; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.16); } }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 960px) {
+            .hero-inner, .lower { grid-template-columns: 1fr; }
+            .cards { grid-template-columns: 1fr; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .steps { grid-template-columns: repeat(2, 1fr); }
+            .step::after { display: none; }
+            .scanner { max-width: 340px; }
+        }
+        @media (max-width: 600px) {
+            header { position: static; }
+            .header-nav { width: 100%; }
+            .hero { padding: 44px 0 36px; }
+            .wrap { padding: 0 16px; }
+            .stats, .steps, .protocols, .feature-list { grid-template-columns: 1fr; }
+            .card { padding: 20px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .scanner .beam, button .spinner, .busy-box .leaf-pulse { animation: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <a class="skip-link" href="#detect">Skip to detection tools</a>
+
+    <!-- HEADER -->
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-logo">🌱</div>
+                <div>
+                    <h1>PlantCare AI</h1>
+                    <p>{{ t('header_subtitle') }}</p>
+                </div>
+            </div>
+
+            <nav class="header-nav" aria-label="Main navigation">
+                <a class="active" href="{{ url_for('index') }}">{{ t('home') }}</a>
+                <a href="{{ url_for('history') }}">{{ t('history') }}</a>
+                <a href="{{ url_for('analytics') }}">{{ t('analytics') }}</a>
+                <a href="{{ url_for('client_tickets') }}">🎫 My Review Tickets</a>
+                <a href="{{ url_for('raise_complaint') }}">📝 Raise a Complaint</a>
+                <a href="{{ url_for('my_complaints') }}">📋 My Complaints</a>
+                <a href="{{ url_for('logout') }}" class="logout-btn">↪ Logout</a>
+
+                <form action="{{ url_for('set_language') }}" method="POST" class="language-form">
+                    <label for="language">{{ t('language') }}</label>
+                    <select id="language" name="language" onchange="this.form.submit()" aria-label="Choose language">
+                        {% for code, language_name in supported_languages.items() %}
+                            <option value="{{ code }}" {% if current_language == code %}selected{% endif %}>{{ language_name }}</option>
+                        {% endfor %}
+                    </select>
+                </form>
+            </nav>
+
+            <div class="header-tag">{{ t('header_tag') }}</div>
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="wrap hero-inner">
+            <div>
+                <span class="hero-tag">{{ t('hero_tag') }}</span>
+                <h2> AI <span class="g">Crop Diagnostics</span> &amp; <span class="a">Pest Intelligence</span></h2>
+                <p>{{ t('hero_text') }}</p>
+
+                <div class="hero-actions">
+                    <a class="btn-link btn-green" href="#disease-card">{{ t('disease_title') }}</a>
+                    <a class="btn-link btn-amber" href="#pest-card">{{ t('pest_title') }}</a>
+                </div>
+
+                <div class="hero-models">
+                    <span class="lbl">Powered by:</span>
+                    <span class="pill">Convolutional Nets</span>
+                    <span class="pill">Pretrained Corrals</span>
+                    <span class="pill">SHAP Attribution</span>
+                </div>
+            </div>
+
+            <div class="scanner" aria-hidden="true">
+                <span class="corner tl"></span><span class="corner tr"></span>
+                <span class="corner bl"></span><span class="corner br"></span>
+                <div class="hud top"><span>CAPTURE_LIVE // 01</span><span>● REC</span></div>
+                <svg class="leaf" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M100 18C58 40 34 84 44 132c6 28 28 46 56 50 28-4 50-22 56-50 10-48-14-92-56-114Z" fill="#12a560"/>
+                    <path d="M100 30v150M100 80l-30-24M100 110l34-26M100 140l-26-20" stroke="#8ff0c0"
+                          stroke-width="3" stroke-linecap="round" fill="none"/>
+                </svg>
+                <span class="spot s1"></span>
+                <span class="spot s2"></span>
+                <span class="beam"></span>
+                <div class="hud bottom">
+                    <div>CONFIDENCE<b>94.8%</b></div>
+                    <div>COLORIMETRY<b>NORMAL</b></div>
+                    <div class="warn">SEVERITY<b>LOW (0.02)</b></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <div class="wrap">
+        <div class="stats">
+            <div class="stat">
+                <div><div class="k">MODEL PRECISION</div><div class="v">98.4%</div><div class="d">Tested across 60,000+ leaf scans</div></div>
+                <div class="ic">🎯</div>
+            </div>
+            <div class="stat">
+                <div><div class="k">LATENCY INFERENCE</div><div class="v">&lt;1.8s</div><div class="d">Real-time edge inference processing</div></div>
+                <div class="ic">⚡</div>
+            </div>
+            <div class="stat">
+                <div><div class="k">DISEASE KNOWLEDGE</div><div class="v">140+</div><div class="d">Fungal, bacterial, viral, and pest classes</div></div>
+                <div class="ic">🧬</div>
+            </div>
+            <div class="stat">
+                <div><div class="k">AGRONOMY INTELLIGENCE</div><div class="v">24/7</div><div class="d">Autonomous treatment guidance</div></div>
+                <div class="ic">🛰️</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <main class="wrap" id="detect">
+
+        <div class="sec-head">
+            <span class="tagline">PUBLIC_VIEW // FIELD PIPELINE</span>
+            <h2>{{ t('dashboard_title') }}</h2>
+            <p>{{ t('dashboard_text') }}</p>
+        </div>
+
+        <div class="cards">
+
+            <!-- PLANT DISEASE DETECTION -->
+            <section class="card" id="disease-card">
+                <div class="card-head">
+                    <div class="card-icon">🍃</div>
+                    <h2>{{ t('disease_title') }}</h2>
+                    <span class="card-id">MOD_001 // v2.4</span>
+                </div>
+
+                <p>{{ t('disease_text') }}</p>
+
+                <ul class="feature-list">
+                    <li>{{ t('disease_feature_1') }}</li>
+                    <li>{{ t('disease_feature_2') }}</li>
+                    <li>{{ t('disease_feature_3') }}</li>
+                    <li>{{ t('disease_feature_4') }}</li>
+                </ul>
+
+                <form class="upload" action="{{ url_for('analyze') }}" method="POST" enctype="multipart/form-data">
+                    <label for="leaf_image">{{ t('upload_leaf') }}</label>
+
+                    <div class="dropzone" data-dropzone>
+                        <input type="file" id="leaf_image" name="leaf_image" accept=".jpg,.jpeg,.png,.webp" required>
+                        <div class="dz-empty">
+                            <div class="dz-icon">📷</div>
+                            <div class="dz-title">Drag &amp; drop a leaf photo, or tap to choose</div>
+                            <div class="dz-hint">JPG, PNG or WEBP, up to 5 MB. You can also paste an image.</div>
+                        </div>
+                        <div class="dz-preview">
+                            <img alt="Selected image preview" src="">
+                            <div>
+                                <div class="dz-name"></div>
+                                <div class="dz-size"></div>
+                                <div class="dz-change">Change photo</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="upload-actions">
+                        <button type="button" class="btn-secondary" data-camera>📸 Use camera</button>
+                    </div>
+                    <p class="field-warn" role="status"></p>
+                    <p class="field-error" role="alert"></p>
+
+                    <p class="note">{{ t('formats') }}</p>
+
+                    <button type="submit"><span class="spinner"></span>{{ t('detect_disease') }}</button>
+                </form>
+            </section>
+
+            <!-- AGRICULTURAL PEST DETECTION -->
+            <section class="card pest-card" id="pest-card">
+                <div class="card-head">
+                    <div class="card-icon">🐛</div>
+                    <h2>{{ t('pest_title') }}</h2>
+                    <span class="card-id">MOD_002 // v1.9</span>
+                </div>
+
+                <p>{{ t('pest_text') }}</p>
+
+                <ul class="feature-list">
+                    <li>{{ t('pest_feature_1') }}</li>
+                    <li>{{ t('pest_feature_2') }}</li>
+                    <li>{{ t('disease_feature_3') }}</li>
+                    <li>{{ t('pest_feature_4') }}</li>
+                </ul>
+
+                <form class="upload" action="{{ url_for('analyze_pest') }}" method="POST" enctype="multipart/form-data">
+                    <label for="crop">{{ t('select_crop') }}</label>
+
+                    <select id="crop" name="crop" required>
+                        <option value="">{{ t('crop_placeholder') }}</option>
+                        <option value="Rice">Rice</option>
+                        <option value="Wheat">Wheat</option>
+                        <option value="Maize">Maize</option>
+                        <option value="Cotton">Cotton</option>
+                        <option value="Tomato">Tomato</option>
+                        <option value="Potato">Potato</option>
+                        <option value="Sugarcane">Sugarcane</option>
+                        <option value="Groundnut">Groundnut</option>
+                        <option value="Soybean">Soybean</option>
+                        <option value="Mango">Mango</option>
+                        <option value="Citrus">Citrus</option>
+                        <option value="Grapes">Grapes</option>
+                        <option value="Other">Other</option>
+                    </select>
+
+                    <div class="chips" role="group" aria-label="Quick crop picks">
+                        <button type="button" class="chip" data-crop="Rice">🌾 Rice</button>
+                        <button type="button" class="chip" data-crop="Maize">🌽 Maize</button>
+                        <button type="button" class="chip" data-crop="Tomato">🍅 Tomato</button>
+                        <button type="button" class="chip" data-crop="Potato">🥔 Potato</button>
+                        <button type="button" class="chip" data-crop="Mango">🥭 Mango</button>
+                        <button type="button" class="chip" data-crop="Grapes">🍇 Grapes</button>
+                    </div>
+
+                    <label for="pest_image">{{ t('upload_pest') }}</label>
+
+                    <div class="dropzone" data-dropzone>
+                        <input type="file" id="pest_image" name="pest_image" accept=".jpg,.jpeg,.png,.webp" required>
+                        <div class="dz-empty">
+                            <div class="dz-icon">📷</div>
+                            <div class="dz-title">Upload a close-up of the insect or damaged stem</div>
+                            <div class="dz-hint">JPG, PNG or WEBP, up to 5 MB. You can also paste an image.</div>
+                        </div>
+                        <div class="dz-preview">
+                            <img alt="Selected image preview" src="">
+                            <div>
+                                <div class="dz-name"></div>
+                                <div class="dz-size"></div>
+                                <div class="dz-change">Change photo</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="upload-actions">
+                        <button type="button" class="btn-secondary" data-camera>📸 Use camera</button>
+                    </div>
+                    <p class="field-warn" role="status"></p>
+                    <p class="field-error" role="alert"></p>
+
+                    <p class="note">{{ t('formats') }}</p>
+
+                    <button type="submit"><span class="spinner"></span>{{ t('detect_pest') }}</button>
+                </form>
+            </section>
+
+        </div>
+
+        <!-- HOW IT WORKS -->
+        <section class="flow">
+            <div class="sec-head center">
+                <span class="tagline">SYSTEM // FLOW</span>
+                <h2>How the analysis works</h2>
+                <p>From a photo in the field to a treatment plan, in four steps.</p>
+            </div>
+
+            <div class="steps">
+                <div class="step">
+                    <span class="tag">CAPTURE</span><span class="num">01</span>
+                    <h3>Take a clear photo</h3>
+                    <p>Capture the affected leaf or the pest up close in good light.</p>
+                </div>
+                <div class="step">
+                    <span class="tag">ANALYSIS</span><span class="num">02</span>
+                    <h3>Upload and analyse</h3>
+                    <p>Pick a tool, choose your crop for pests, and send the image.</p>
+                </div>
+                <div class="step">
+                    <span class="tag">RESULT</span><span class="num">03</span>
+                    <h3>Review the top 3 matches</h3>
+                    <p>See the likely causes ranked with confidence scores.</p>
+                </div>
+                <div class="step">
+                    <span class="tag">ADVICE</span><span class="num">04</span>
+                    <h3>Follow the advice</h3>
+                    <p>Use the suggested steps and verify with a local expert.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROTOCOLS + ALERT -->
+        <section class="lower">
+            <div class="panel">
+                <div class="panel-head">
+                    <h2>Photo tips for best results</h2>
+                    <span class="tagline">HIGH-QUALITY INPUT</span>
+                </div>
+                <p>To get the most accurate result, follow these four guidelines when you take your photo.</p>
+
+                <div class="protocols">
+                    <div class="protocol">
+                        <div class="em">☀️</div>
+                        <h3>Daylight</h3>
+                        <p>Shoot in natural light, without harsh shadows.</p>
+                    </div>
+                    <div class="protocol">
+                        <div class="em">🔍</div>
+                        <h3>Fill the frame</h3>
+                        <p>Show one leaf or one pest, close and centred.</p>
+                    </div>
+                    <div class="protocol">
+                        <div class="em">🎯</div>
+                        <h3>Stay steady</h3>
+                        <p>Keep the camera still so the image stays sharp.</p>
+                    </div>
+                    <div class="protocol">
+                        <div class="em">🖼️</div>
+                        <h3>Plain background</h3>
+                        <p>Use a simple backdrop when you can.</p>
+                    </div>
+                </div>
+                <div class="spec">Minimum size: 400 x 400 px · Max file: 5 MB</div>
+            </div>
+
+            <aside class="panel alert-panel">
+                <span class="tagline mono" style="font-size:10.5px;color:var(--amber)">● LIVE FIELD ALERT</span>
+                <h3>Fall Armyworm &amp; Bacterial Leaf Blight Surge</h3>
+                <p>High-humidity zones are seeing increased spread. Scout your fields early and verify any result with a local expert.</p>
+                <button type="button" class="btn-amber-outline" onclick="document.getElementById('pest-card').scrollIntoView({behavior:'smooth'})">Scan for pests now</button>
+                <div class="upd">Updated 1 hr ago</div>
+            </aside>
+        </section>
+
+        <!-- ADVISORY -->
+        <section class="home-advisory">
+            <strong>{{ t('important_note') }}</strong>
+            <p>{{ t('advisory') }}</p>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <div class="statusbar">
+        <div class="wrap">
+            <span class="ok">● SYSTEM ONLINE</span>
+            <span>Inference engine: active</span>
+            <span>Model sync: up to date</span>
+            <span>Region: global</span>
+        </div>
+    </div>
+
+    <footer>
+        <div class="wrap">
+            <p>{{ t('footer') }}</p>
+            <p class="footer-subtitle">{{ t('footer_subtitle') }}</p>
+        </div>
+    </footer>
+
+    <div class="busy" id="busy" role="status" aria-live="polite">
+        <div class="busy-box">
+            <span class="leaf-pulse">🌿</span>
+            <strong>Analysing your photo</strong>
+            <span>Hang tight, this can take a few seconds.</span>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var MAX_BYTES = 5 * 1024 * 1024;
+            var TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+            var lastZone = null;
+            var busy = document.getElementById('busy');
+
+            // Quick crop chips
+            var crop = document.getElementById('crop');
+            var chips = document.querySelectorAll('.chip');
+            function syncChips() {
+                chips.forEach(function (c) {
+                    var on = c.getAttribute('data-crop') === crop.value;
+                    c.classList.toggle('active', on);
+                    c.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+            }
+            chips.forEach(function (c) {
+                c.addEventListener('click', function () {
+                    crop.value = c.getAttribute('data-crop');
+                    syncChips();
+                });
+            });
+            crop.addEventListener('change', syncChips);
+
+            function formatSize(bytes) {
+                return bytes > 1048576
+                    ? (bytes / 1048576).toFixed(1) + ' MB'
+                    : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+            }
+
+            document.querySelectorAll('[data-dropzone]').forEach(function (zone) {
+                var input = zone.querySelector('input[type="file"]');
+                var img = zone.querySelector('.dz-preview img');
+                var nameEl = zone.querySelector('.dz-name');
+                var sizeEl = zone.querySelector('.dz-size');
+                var errorEl = zone.parentElement.querySelector('.field-error');
+                var objectUrl = null;
+                var warnEl = zone.parentElement.querySelector('.field-warn');
+                var camBtn = zone.parentElement.querySelector('[data-camera]');
+                var useCam = false;
+
+                zone.addEventListener('pointerenter', function () { lastZone = zone; });
+                input.addEventListener('focus', function () { lastZone = zone; });
+
+                // Camera capture on phones
+                input.addEventListener('click', function () {
+                    if (useCam) { useCam = false; } else { input.removeAttribute('capture'); }
+                });
+                if (camBtn) {
+                    camBtn.addEventListener('click', function () {
+                        lastZone = zone;
+                        useCam = true;
+                        input.setAttribute('capture', 'environment');
+                        input.click();
+                    });
+                }
+
+                // Warn about small photos
+                img.addEventListener('load', function () {
+                    var small = img.naturalWidth < 400 || img.naturalHeight < 400;
+                    warnEl.textContent = small
+                        ? 'This photo is small (' + img.naturalWidth + ' x ' + img.naturalHeight + ' px). A closer, larger photo gives better results.'
+                        : '';
+                    warnEl.classList.toggle('show', small);
+                });
+
+                function reset(message) {
+                    input.value = '';
+                    zone.classList.remove('has-file');
+                    errorEl.textContent = message || '';
+                    warnEl.textContent = '';
+                    warnEl.classList.remove('show');
+                    if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+                }
+
+                input.addEventListener('change', function () {
+                    var file = input.files && input.files[0];
+                    if (!file) { reset(); return; }
+
+                    if (TYPES.indexOf(file.type) === -1) {
+                        reset('Please choose a JPG, PNG or WEBP image.');
+                        return;
+                    }
+                    if (file.size > MAX_BYTES) {
+                        reset('This image is ' + formatSize(file.size) + '. Choose one under 5 MB.');
+                        return;
+                    }
+
+                    errorEl.textContent = '';
+                    if (objectUrl) URL.revokeObjectURL(objectUrl);
+                    objectUrl = URL.createObjectURL(file);
+                    img.src = objectUrl;
+                    nameEl.textContent = file.name;
+                    sizeEl.textContent = formatSize(file.size);
+                    zone.classList.add('has-file');
+                });
+
+                ['dragenter', 'dragover'].forEach(function (evt) {
+                    zone.addEventListener(evt, function () { zone.classList.add('is-over'); });
+                });
+                ['dragleave', 'drop'].forEach(function (evt) {
+                    zone.addEventListener(evt, function () { zone.classList.remove('is-over'); });
+                });
+            });
+
+            // Paste an image from the clipboard
+            document.addEventListener('paste', function (e) {
+                var files = e.clipboardData && e.clipboardData.files;
+                var file = files && files[0];
+                if (!file || file.type.indexOf('image/') !== 0) return;
+                var zone = lastZone || document.querySelector('[data-dropzone]');
+                var input = zone.querySelector('input[type="file"]');
+                var dt = new DataTransfer();
+                dt.items.add(file);
+                input.files = dt.files;
+                input.dispatchEvent(new Event('change'));
+            });
+
+            document.querySelectorAll('form.upload').forEach(function (form) {
+                form.addEventListener('submit', function () {
+                    busy.classList.add('show');
+                    var btn = form.querySelector('button[type="submit"]');
+                    // delay disabling so the form still submits normally
+                    setTimeout(function () {
+                        btn.classList.add('loading');
+                        btn.disabled = true;
+                    }, 0);
+                });
+            });
+
+            // Restore buttons if the user returns with the browser back button
+            window.addEventListener('pageshow', function (e) {
+                if (e.persisted) {
+                    busy.classList.remove('show');
+                    document.querySelectorAll('form.upload button').forEach(function (b) {
+                        b.classList.remove('loading');
+                        b.disabled = false;
+                    });
+                }
+            });
+        })();
+    </script>
+{% include 'chatbot_widget.html' %}
+</body>
+
+</html>

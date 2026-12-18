@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+*.log
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Datasets and generated data
+dataset/
+data/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Model weights (add only required models explicitly)
+*.pth
+*.pt
+
+# User-uploaded images
+static/uploads/
+uploads/
+
+# Analysis and temporary outputs
+candidate_analysis/
+model_analysis/
+pest_analysis/
+plantvillage_analysis/
+*_audit.csv
+*_overlap_report.csv
+*_duplicate_pairs.csv
+*_duplicate_results.csv
+near_duplicate_analysis.csv
+pest_recommendations_before_*.json
+*_test.mp3
+
+# Python and editor files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Candidate model files
+models/*candidate*

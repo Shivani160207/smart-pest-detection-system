@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="{{ current_language }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ t('pest_results') }} | PlantCare AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        try {
+            var pcTheme = localStorage.getItem('pc-theme');
+            if (!pcTheme && window.matchMedia('(prefers-color-scheme: dark)').matches) pcTheme = 'dark';
+            if (pcTheme) document.documentElement.setAttribute('data-theme', pcTheme);
+        } catch (e) {}
+    </script>
+
+    <style>
+        :root {
+            --forest: #123a2b;
+            --forest-2: #1b5a41;
+            --leaf: #2f8f5b;
+            --mint: #e7f1e8;
+            --paper: #f5f8f4;
+            --surface: #ffffff;
+            --soft: #f3f8f3;
+            --ink: #1e2f25;
+            --head: #123a2b;
+            --muted: #5d6e63;
+            --line: #d3dfd5;
+            --sun: #e3a21a;
+            --amber: #d98c14;
+            --ok-bg: #e6f4e8;
+            --ok-line: #2e7d32;
+            --warn-bg: #fff3d0;
+            --warn-line: #e0a800;
+            --mod-bg: #fff8e8;
+            --mod-line: #ed9b24;
+            --bad-bg: #fdecea;
+            --bad-line: #d32f2f;
+            --font-head: "Bricolage Grotesque", "Segoe UI", "Noto Sans", Arial, sans-serif;
+            --font-body: "Source Sans 3", "Segoe UI", "Noto Sans", Arial, sans-serif;
+        }
+
+        [data-theme="dark"] {
+            --paper: #0d1913;
+            --surface: #15251c;
+            --soft: #112119;
+            --ink: #e4efe8;
+            --head: #8fd6ac;
+            --muted: #9db4a5;
+            --line: #2a4234;
+            --mint: #1d3a2b;
+            --amber: #f0b24a;
+            --ok-bg: #16301f;
+            --ok-line: #4cc380;
+            --warn-bg: #3a2f12;
+            --warn-line: #e3a21a;
+            --mod-bg: #33280f;
+            --mod-line: #ed9b24;
+            --bad-bg: #3a1a18;
+            --bad-line: #ff8f86;
+            color-scheme: dark;
+        }
+
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            font-family: var(--font-body);
+            font-size: 16px;
+            line-height: 1.6;
+            background: var(--paper);
+            color: var(--ink);
+        }
+
+        h1, h2, h3, h4 { font-family: var(--font-head); line-height: 1.2; margin: 0; }
+        :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+        section[id] { scroll-margin-top: 84px; }
+
+        /* ---------- HEADER ---------- */
+        header {
+            background: var(--forest);
+            color: #ffffff;
+            padding: 14px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .brand { color: #ffffff; text-decoration: none; font-family: var(--font-head); font-size: 24px; font-weight: 700; letter-spacing: -0.01em; }
+        .header-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .header-nav a {
+            color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600;
+            padding: 8px 14px; border-radius: 8px;
+        }
+        .header-nav a:hover { background: rgba(255,255,255,.14); }
+        .theme-toggle {
+            border: 1px solid rgba(255,255,255,.25); border-radius: 8px; cursor: pointer;
+            background: rgba(255,255,255,.12); color: #ffffff;
+            padding: 8px 12px; font-size: 16px; line-height: 1;
+        }
+        .theme-toggle:hover { background: rgba(255,255,255,.22); }
+
+        /* ---------- PAGE BAND ---------- */
+        .page-hero { background: var(--forest); padding: 36px 6% 96px; }
+        .page-hero-inner { max-width: 1000px; margin: 0 auto; }
+        .page-hero h1 { color: #ffffff; font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.02em; margin-bottom: 10px; }
+        .page-hero p { color: #d3e6da; margin: 0; max-width: 42em; font-size: 17px; }
+
+        .container { width: 92%; max-width: 1000px; margin: -64px auto 50px; position: relative; }
+
+        .jump {
+            display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px; margin-bottom: 20px;
+            background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+            box-shadow: 0 10px 24px rgba(18,58,43,.1);
+        }
+        .jump a {
+            flex: none; text-decoration: none; white-space: nowrap;
+            color: var(--head); font-weight: 600; font-size: 14px;
+            padding: 7px 14px; border-radius: 999px; background: var(--mint);
+        }
+        .jump a:hover { background: var(--line); }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            box-shadow: 0 10px 28px rgba(18,58,43,.1);
+            padding: 28px;
+            margin-bottom: 22px;
+        }
+        .card > h2 { color: var(--head); font-size: 22px; margin-bottom: 14px; }
+        .card p { margin: 0 0 12px; }
+
+        /* ---------- PREDICTION ---------- */
+        .result-grid {
+            display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 30px; align-items: start;
+        }
+        .image-frame {
+            margin: 0; padding: 12px; background: var(--soft);
+            border: 1px solid var(--line); border-radius: 14px;
+            display: flex; align-items: center; justify-content: center; min-height: 260px;
+        }
+        .pest-image { display: block; width: 100%; max-height: 380px; object-fit: contain; border-radius: 8px; }
+
+        .result-head { display: flex; align-items: center; gap: 20px; margin-bottom: 20px; }
+        .ring {
+            --p: 0;
+            flex: none; width: 112px; height: 112px; border-radius: 50%;
+            display: grid; place-items: center;
+            background: conic-gradient(var(--amber) calc(var(--p) * 1%), var(--line) 0);
+        }
+        .ring-inner {
+            width: 90px; height: 90px; border-radius: 50%; background: var(--surface);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .ring-inner b { font-family: var(--font-head); font-size: 21px; line-height: 1.1; }
+        .ring-inner small { color: var(--muted); font-size: 12px; }
+        .result-name { font-family: var(--font-head); font-size: 25px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; color: var(--ink); }
+
+        .info-list { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 0 0 14px; }
+        .info-item {
+            display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+            padding: 12px 16px; border-bottom: 1px solid var(--line);
+        }
+        .info-item:last-child { border-bottom: 0; }
+        .info-item dt { color: var(--muted); font-weight: 600; }
+        .info-item dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+
+        .confidence-note, .top-predictions-note { color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+        /* ---------- TOP 3 ---------- */
+        .prediction-item {
+            background: var(--soft); border: 1px solid var(--line);
+            border-radius: 12px; padding: 16px 18px; margin: 12px 0;
+        }
+        .prediction-item.top-match { border-color: var(--leaf); }
+        .prediction-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 10px; font-weight: 600; }
+        .prediction-name { overflow-wrap: anywhere; }
+        .prediction-score { color: var(--head); white-space: nowrap; font-weight: 700; }
+        .rank {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 26px; height: 26px; border-radius: 50%; margin-right: 10px;
+            background: var(--mint); color: var(--head); font-size: 14px; font-weight: 700;
+        }
+        .top-match .rank { background: var(--forest-2); color: #ffffff; }
+        .meter { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+        .meter i { display: block; height: 100%; width: calc(var(--p) * 1%); border-radius: 999px; background: var(--leaf); }
+
+        /* ---------- STATUS BOXES ---------- */
+        .status, .prediction-warning {
+            padding: 16px 18px; border-radius: 12px; margin-top: 14px; line-height: 1.7;
+            border-left: 5px solid var(--warn-line); background: var(--warn-bg);
+        }
+        .status p, .prediction-warning p { margin: 8px 0 0; }
+        .status strong:first-child, .prediction-warning > strong { display: block; }
+        .status.success, .prediction-warning.higher { background: var(--ok-bg); border-left-color: var(--ok-line); }
+        .status.warning, .prediction-warning.low { background: var(--warn-bg); border-left-color: var(--warn-line); }
+        .prediction-warning.moderate { background: var(--mod-bg); border-left-color: var(--mod-line); }
+        .status.danger { background: var(--bad-bg); border-left-color: var(--bad-line); }
+
+        /* ---------- RECOMMENDATIONS ---------- */
+        .recommendations h3 {
+            color: var(--head); font-size: 19px;
+            margin: 28px 0 10px; padding-top: 22px; border-top: 1px solid var(--line);
+        }
+        .recommendations h4 { color: var(--ink); font-size: 16px; margin: 16px 0 6px; }
+        .recommendations ul { padding-left: 24px; line-height: 1.8; margin: 8px 0; }
+        .recommendations p { line-height: 1.8; }
+        .source-list a, .recommendations a, .brand-product a { color: var(--head); word-break: break-word; }
+
+        /* ---------- SCHEDULE ---------- */
+        .schedule-intro { color: var(--muted); line-height: 1.7; }
+        .schedule-stage {
+            border: 1px solid var(--line); border-left: 5px solid var(--leaf);
+            border-radius: 12px; padding: 18px 20px; margin: 14px 0; background: var(--soft);
+        }
+        .schedule-stage h3 { color: var(--head); font-size: 18px; margin: 0 0 8px; }
+        .schedule-timing {
+            display: inline-block; margin: 0 0 10px; padding: 4px 12px; border-radius: 999px;
+            background: var(--mint); color: var(--head); font-size: 14px; font-weight: 600;
+        }
+        .schedule-stage ul { padding-left: 22px; line-height: 1.8; margin: 0; }
+
+        /* ---------- PRODUCTS AND CALCULATOR ---------- */
+        .brand-product {
+            background: var(--soft); border: 1px solid var(--line);
+            border-radius: 12px; padding: 18px 20px; margin: 14px 0;
+        }
+        .brand-product h4 { margin: 0 0 8px; color: var(--head); font-size: 18px; }
+        .brand-product p { margin: 6px 0; }
+
+        .calculator-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+        .calculator-field { display: flex; flex-direction: column; gap: 6px; }
+        .calculator-field label { font-weight: 600; color: var(--head); }
+        .calculator-field input, .calculator-field select {
+            width: 100%; min-height: 44px; padding: 10px 12px;
+            font-family: inherit; font-size: 15px;
+            border: 1px solid var(--line); border-radius: 10px;
+            background: var(--surface); color: var(--ink);
+        }
+        .calculator-result {
+            display: none; margin-top: 18px; padding: 18px 20px; border-radius: 12px;
+            background: var(--ok-bg); border-left: 5px solid var(--ok-line);
+            line-height: 1.7; overflow-wrap: anywhere;
+        }
+        .calculator-result.error { background: var(--warn-bg); border-left-color: var(--warn-line); }
+        .calculator-result h4 { margin: 0 0 8px; color: var(--head); }
+        .calculator-result ul { padding-left: 22px; }
+        .calculator-result p { margin: 6px 0; }
+
+        /* ---------- BUTTONS ---------- */
+        .button {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-height: 46px; padding: 11px 22px; border: 1px solid transparent; border-radius: 10px;
+            font-family: inherit; font-size: 15px; font-weight: 600;
+            text-decoration: none; cursor: pointer;
+            background: var(--forest-2); color: #ffffff;
+            transition: background .15s;
+        }
+        .button:hover { background: var(--forest); }
+        .button[disabled] { opacity: .7; cursor: progress; }
+        .button.secondary { background: transparent; color: var(--head); border-color: var(--line); }
+        .button.secondary:hover { background: var(--mint); }
+        .calculator-submit { margin-top: 16px; }
+
+        .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 0; }
+
+        footer { text-align: center; padding: 26px 15px; background: var(--forest); color: #b9d3c3; font-size: 14px; }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 760px) {
+            .result-grid { grid-template-columns: 1fr; }
+            .calculator-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 700px) {
+            header { position: static; padding: 14px 18px; }
+            .page-hero { padding: 28px 18px 90px; }
+            .container { width: 94%; }
+            .card { padding: 20px; }
+            .prediction-header { align-items: flex-start; }
+        }
+        @media (max-width: 460px) {
+            .result-head { flex-direction: column; align-items: flex-start; }
+            .actions .button { width: 100%; }
+        }
+
+        @media print {
+            header, footer, .jump, .actions, .calculator-submit, #rice-calculator-form { display: none !important; }
+            .page-hero { background: none; padding: 0 0 12px; }
+            .page-hero h1, .page-hero p { color: #000000; }
+            .container { margin-top: 0; width: 100%; }
+            .card { box-shadow: none; break-inside: avoid-page; }
+            body { background: #ffffff; }
+        }
+
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    </style>
+</head>
+
+<body>
+
+{% macro ui(key) %}
+{% set translations = {
+    'verified_info': {'hi': 'सत्यापित प्रबंधन जानकारी {{ prediction }} के लिए {{ crop }} फसल पर उपलब्ध है।', 'kn': '{{ prediction }} ಕೀಟಕ್ಕೆ {{ crop }} ಬೆಳೆಗೆ ಪರಿಶೀಲಿತ ನಿರ್ವಹಣಾ ಮಾಹಿತಿ ಲಭ್ಯವಿದೆ।', 'ta': '{{ prediction }} க்கான {{ crop }} பயிரில் சரிபார்க்கப்பட்ட மேலாண்மைத் தகவல் கிடைக்கிறது.', 'te': '{{ crop }} పంటలో {{ prediction }} కోసం ధృవీకరించిన నిర్వహణ సమాచారం అందుబాటులో ఉంది.', 'en': ''},
+    'mismatch_intro': {'hi': 'AI मॉडल ने', 'kn': 'AI ಮಾದರಿಯು', 'ta': 'AI மாதிரி', 'te': 'AI మోడల్ అంచనా వేసింది', 'en': ''},
+    'mismatch_middle': {'hi': 'का अनुमान लगाया है, लेकिन चुनी गई फसल के लिए सत्यापित सिफारिशें उपलब्ध नहीं हैं:', 'kn': 'ಎಂದು ಊಹಿಸಿದೆ, ಆದರೆ ಆಯ್ಕೆ ಮಾಡಿದ ಬೆಳೆಗೆ ಪರಿಶೀಲಿತ ಶಿಫಾರಸುಗಳು ಲಭ್ಯವಿಲ್ಲ:', 'ta': 'என கணித்துள்ளது; ஆனால் தேர்ந்தெடுத்த பயிருக்கு சரிபார்க்கப்பட்ட பரிந்துரைகள் இல்லை:', 'te': 'కానీ ఎంచుకున్న పంటకు ధృవీకరించిన సిఫార్సులు అందుబాటులో లేవు:', 'en': ''},
+    'mismatch_note': {'hi': 'AI अनुमान अभी भी दिखाया जा रहा है। नीचे दी गई संदर्भ जानकारी इस चुनी गई फसल के लिए सत्यापित नहीं है। इसे फसल-विशिष्ट निर्देश न मानें।', 'kn': 'AI ಊಹೆಯನ್ನು ತೋರಿಸಲಾಗಿದೆ. ಕೆಳಗಿನ ಉಲ್ಲೇಖ ಮಾಹಿತಿ ಆಯ್ಕೆ ಮಾಡಿದ ಬೆಳೆಗೆ ಪರಿಶೀಲಿತವಾಗಿಲ್ಲ. ಇದನ್ನು ಬೆಳೆಗೆ ನಿರ್ದಿಷ್ಟ ಸೂಚನೆ ಎಂದು ಪರಿಗಣಿಸಬೇಡಿ।', 'ta': 'AI கணிப்பு காட்டப்படுகிறது. கீழே உள்ள குறிப்புத் தகவல் தேர்ந்தெடுத்த பயிருக்காக சரிபார்க்கப்படவில்லை. இதை பயிர் சார்ந்த வழிமுறையாக கருத வேண்டாம்.', 'te': 'AI అంచనా ఇప్పటికీ చూపబడుతోంది. దిగువ సూచన సమాచారం ఎంచుకున్న పంటకు ధృవీకరించబడలేదు. దీన్ని పంటకు ప్రత్యేకమైన సూచనగా పరిగణించవద్దు.', 'en': ''},
+    'low_score_note': {'hi': 'मॉडल स्कोर निर्धारित विश्वसनीयता सीमा से कम है। नीचे दी गई संदर्भ जानकारी की समीक्षा करें, लेकिन कार्रवाई से पहले कीट की पहचान की पुष्टि करें।', 'kn': 'ಮಾದರಿಯ ಅಂಕವು ನಿಗದಿತ ವಿಶ್ವಾಸಾರ್ಹತಾ ಮಿತಿಗಿಂತ ಕಡಿಮೆಯಾಗಿದೆ. ಕೆಳಗಿನ ಉಲ್ಲೇಖ ಮಾಹಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ, ಆದರೆ ಕ್ರಮ ಕೈಗೊಳ್ಳುವ ಮೊದಲು ಕೀಟವನ್ನು ದೃಢೀಕರಿಸಿ।', 'ta': 'மாதிரி மதிப்பெண் நிர்ணயிக்கப்பட்ட நம்பகத்தன்மை வரம்பை விடக் குறைவு. கீழே உள்ள குறிப்புத் தகவலைப் பாருங்கள்; நடவடிக்கை எடுப்பதற்கு முன் பூச்சியை உறுதிப்படுத்தவும்.', 'te': 'మోడల్ స్కోరు నిర్ణయించిన విశ్వసనీయత పరిమితి కంటే తక్కువగా ఉంది. దిగువ సూచన సమాచారాన్ని పరిశీలించండి; చర్య తీసుకునే ముందు పురుగును నిర్ధారించండి.', 'en': ''},
+    'research_note': {'hi': 'डेटाबेस में इस कीट की संदर्भ जानकारी है, लेकिन इसका पूरी तरह सत्यापन नहीं हुआ है। उपलब्ध जानकारी केवल शैक्षिक संदर्भ के लिए है।', 'kn': 'ಈ ಕೀಟದ ಉಲ್ಲೇಖ ಮಾಹಿತಿ ಡೇಟಾಬೇಸ್\u200cನಲ್ಲಿದೆ, ಆದರೆ ಸಂಪೂರ್ಣವಾಗಿ ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ. ಲಭ್ಯವಿರುವ ಮಾಹಿತಿಯನ್ನು ಶೈಕ್ಷಣಿಕ ಉದ್ದೇಶಕ್ಕೆ ಮಾತ್ರ ಬಳಸಿ।', 'ta': 'இந்த பூச்சிக்கான குறிப்புத் தகவல் தரவுத்தளத்தில் உள்ளது; ஆனால் முழுமையாக சரிபார்க்கப்படவில்லை. கிடைக்கும் தகவல் கல்வி நோக்கத்திற்கானது மட்டுமே.', 'te': 'ఈ పురుగు గురించి సూచన సమాచారం డేటాబేస్\u200cలో ఉంది, కానీ ఇది ఇంకా పూర్తిగా ధృవీకరించబడలేదు. అందుబాటులో ఉన్న సమాచారాన్ని విద్యా ప్రయోజనాల కోసం మాత్రమే ఉపయోగించండి.', 'en': ''},
+    'invalid_score_note': {'hi': 'मॉडल ने अमान्य स्कोर दिया है। संदर्भ जानकारी देखी जा सकती है, लेकिन उपचार का निर्णय इस अनुमान के आधार पर न लें।', 'kn': 'ಮಾದರಿಯು ಅಮಾನ್ಯ ಅಂಕವನ್ನು ನೀಡಿದೆ. ಉಲ್ಲೇಖ ಮಾಹಿತಿಯನ್ನು ನೋಡಬಹುದು, ಆದರೆ ಈ ಊಹೆಯ ಆಧಾರದ ಮೇಲೆ ಚಿಕಿತ್ಸೆ ನಿರ್ಧಾರ ಕೈಗೊಳ್ಳಬೇಡಿ।', 'ta': 'மாதிரி தவறான மதிப்பெண்ணை வழங்கியுள்ளது. குறிப்புத் தகவலைப் பார்க்கலாம்; ஆனால் இந்த கணிப்பின் அடிப்படையில் சிகிச்சை முடிவு எடுக்க வேண்டாம்.', 'te': 'మోడల్ చెల్లని స్కోరును ఇచ్చింది. సూచన సమాచారాన్ని పరిశీలించవచ్చు, కానీ చికిత్స నిర్ణయాలకు ఈ అంచనాపై ఆధారపడవద్దు.', 'en': ''},
+    'invalid_crop_note': {'hi': 'चुनी गई फसल की पुष्टि नहीं हो सकी। संदर्भ जानकारी दिखाई जा सकती है, लेकिन फसल-विशिष्ट मार्गदर्शन की पुष्टि नहीं की जा सकती।', 'kn': 'ಆಯ್ಕೆ ಮಾಡಿದ ಬೆಳೆಯನ್ನು ದೃಢೀಕರಿಸಲಾಗಲಿಲ್ಲ. ಉಲ್ಲೇಖ ಮಾಹಿತಿಯನ್ನು ತೋರಿಸಬಹುದು, ಆದರೆ ಬೆಳೆಗೆ ನಿರ್ದಿಷ್ಟ ಮಾರ್ಗದರ್ಶನವನ್ನು ದೃಢೀಕರಿಸಲಾಗುವುದಿಲ್ಲ।', 'ta': 'தேர்ந்தெடுத்த பயிரை சரிபார்க்க முடியவில்லை. குறிப்புத் தகவல் காட்டப்படலாம்; ஆனால் பயிர் சார்ந்த வழிகாட்டுதலை உறுதிப்படுத்த முடியாது.', 'te': 'ఎంచుకున్న పంటను ధృవీకరించలేకపోయాం. సూచన సమాచారం చూపవచ్చు, కానీ పంటకు సంబంధించిన మార్గదర్శకత్వాన్ని నిర్ధారించలేము.', 'en': ''},
+    'status_default': {'hi': 'ℹ सिफारिश की स्थिति', 'kn': 'ℹ ಶಿಫಾರಸು ಸ್ಥಿತಿ', 'ta': 'ℹ பரிந்துரை நிலை', 'te': 'ℹ సిఫార్సు స్థితి', 'en': ''},
+    'status_default_note': {'hi': 'उपलब्ध संदर्भ जानकारी नीचे समीक्षा के लिए दिखाई गई है।', 'kn': 'ಲಭ್ಯವಿರುವ ಉಲ್ಲೇಖ ಮಾಹಿತಿಯನ್ನು ಕೆಳಗೆ ಪರಿಶೀಲನೆಗಾಗಿ ತೋರಿಸಲಾಗಿದೆ।', 'ta': 'கிடைக்கும் குறிப்புத் தகவல் கீழே பார்வைக்காகக் காட்டப்பட்டுள்ளது.', 'te': 'అందుబాటులో ఉన్న సూచన సమాచారాన్ని పరిశీలన కోసం దిగువ చూపించాం.', 'en': ''},
+    'reference_warning': {'hi': 'नीचे दी गई जानकारी डेटाबेस में उपलब्ध संदर्भ के कारण दिखाई गई है। यह चुनी गई फसल या इस विशेष छवि के लिए सत्यापित होना आवश्यक नहीं है। उपचार से पहले कीट की पुष्टि करें और स्थानीय कृषि विशेषज्ञ से सलाह लें।', 'kn': 'ಕೆಳಗಿನ ಮಾಹಿತಿಯನ್ನು ಡೇಟಾಬೇಸ್\u200cನಲ್ಲಿರುವ ಉಲ್ಲೇಖದ ಕಾರಣದಿಂದ ತೋರಿಸಲಾಗಿದೆ. ಇದು ಆಯ್ಕೆ ಮಾಡಿದ ಬೆಳೆ ಅಥವಾ ಈ ಚಿತ್ರಕ್ಕೆ ಪರಿಶೀಲಿತವಾಗಿರಬೇಕೆಂದಿಲ್ಲ. ಚಿಕಿತ್ಸೆಗೂ ಮೊದಲು ಕೀಟವನ್ನು ದೃಢೀಕರಿಸಿ ಮತ್ತು ಸ್ಥಳೀಯ ಕೃಷಿ ತಜ್ಞರನ್ನು ಸಂಪರ್ಕಿಸಿ।', 'ta': 'கீழே உள்ள தகவல் தரவுத்தள குறிப்பாகக் காட்டப்படுகிறது. இது தேர்ந்தெடுத்த பயிர் அல்லது இந்தப் படத்திற்காக சரிபார்க்கப்பட்டதாக இருக்க வேண்டியதில்லை. சிகிச்சைக்கு முன் பூச்சியை உறுதிப்படுத்தி உள்ளூர் வேளாண் நிபுணரை அணுகவும்.', 'te': 'డేటాబేస్\u200cలో సూచన సమాచారం ఉన్నందున దిగువ వివరాలు చూపించబడ్డాయి. ఇవి ఎంచుకున్న పంటకు లేదా ఈ ప్రత్యేక చిత్రానికి తప్పనిసరిగా ధృవీకరించబడినవి కావు. చికిత్సకు ముందు పురుగును నిర్ధారించి స్థానిక వ్యవసాయ నిపుణుడిని సంప్రదించండి.', 'en': ''},
+    'low_uncertain': {'hi': 'मॉडल स्कोर कम है। पहचान को अनिश्चित मानें और केवल इस परिणाम के आधार पर कीटनाशक न चुनें।', 'kn': 'ಮಾದರಿಯ ಅಂಕ ಕಡಿಮೆಯಾಗಿದೆ. ಗುರುತಿಸುವಿಕೆಯನ್ನು ಅನಿಶ್ಚಿತವೆಂದು ಪರಿಗಣಿಸಿ; ಈ ಫಲಿತಾಂಶದ ಆಧಾರದ ಮೇಲೆ ಮಾತ್ರ ಕೀಟನಾಶಕ ಆಯ್ಕೆ ಮಾಡಬೇಡಿ।', 'ta': 'மாதிரி மதிப்பெண் குறைவாக உள்ளது. அடையாளத்தை உறுதியற்றதாகக் கருதி, இந்த முடிவை மட்டும் வைத்து பூச்சிக்கொல்லியைத் தேர்ந்தெடுக்க வேண்டாம்.', 'te': 'మోడల్ స్కోరు తక్కువగా ఉంది. గుర్తింపును అనిశ్చితంగా పరిగణించండి; ఈ ఫలితాన్ని మాత్రమే ఆధారంగా చేసుకుని పురుగుమందును ఎంచుకోవద్దు.', 'en': ''},
+    'crop_mismatch_note': {'hi': 'चुनी गई फसल सिफारिश डेटाबेस में सूचीबद्ध फसलों से मेल नहीं खाती। प्रबंधन विवरण को फसल-विशिष्ट निर्देश न मानें।', 'kn': 'ಆಯ್ಕೆ ಮಾಡಿದ ಬೆಳೆ ಶಿಫಾರಸು ಡೇಟಾಬೇಸ್\u200cನಲ್ಲಿರುವ ಬೆಳೆಗಳಿಗೆ ಹೊಂದಿಕೆಯಾಗುವುದಿಲ್ಲ. ನಿರ್ವಹಣಾ ವಿವರಗಳನ್ನು ಬೆಳೆಗೆ ನಿರ್ದಿಷ್ಟ ಸೂಚನೆಗಳೆಂದು ಪರಿಗಣಿಸಬೇಡಿ।', 'ta': 'தேர்ந்தெடுத்த பயிர் பரிந்துரை தரவுத்தளத்தில் உள்ள பயிர்களுடன் பொருந்தவில்லை. மேலாண்மை விவரங்களை பயிர் சார்ந்த வழிமுறையாகக் கருத வேண்டாம்.', 'te': 'ఎంచుకున్న పంట సిఫార్సుల డేటాబేస్\u200cలో పేర్కొన్న పంటలకు సరిపోలడం లేదు. నిర్వహణ వివరాలను ఆ పంటకు ప్రత్యేకమైన సూచనలుగా ఉపయోగించవద్దు.', 'en': ''},
+    'verify_before_use': {'hi': 'व्यावहारिक उपयोग से पहले इस सिफारिश रिकॉर्ड पर और शोध तथा सत्यापन आवश्यक है।', 'kn': 'ಪ್ರಾಯೋಗಿಕ ಬಳಕೆಗೆ ಮೊದಲು ಈ ಶಿಫಾರಸು ದಾಖಲೆಗೆ ಹೆಚ್ಚಿನ ಸಂಶೋಧನೆ ಮತ್ತು ಪರಿಶೀಲನೆ ಅಗತ್ಯವಿದೆ।', 'ta': 'நடைமுறை பயன்பாட்டிற்கு முன் இந்தப் பரிந்துரை பதிவுக்கு மேலும் ஆய்வும் சரிபார்ப்பும் தேவை.', 'te': 'ఆచరణలో ఉపయోగించే ముందు ఈ సిఫార్సు రికార్డుకు మరింత పరిశోధన మరియు ధృవీకరణ అవసరం.', 'en': ''},
+    'symptom_unavailable': {'hi': 'लक्षणों की जानकारी उपलब्ध नहीं है।', 'kn': 'ಲಕ್ಷಣಗಳ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ।', 'ta': 'அறிகுறி தகவல் கிடைக்கவில்லை.', 'te': 'లక్షణాల సమాచారం అందుబాటులో లేదు.', 'en': ''},
+    'crop_unavailable': {'hi': 'प्रभावित फसल की जानकारी उपलब्ध नहीं है।', 'kn': 'ಬಾಧಿತ ಬೆಳೆಯ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ।', 'ta': 'பாதிக்கப்பட்ட பயிர் தகவல் கிடைக்கவில்லை.', 'te': 'ప్రభావిత పంట సమాచారం అందుబాటులో లేదు.', 'en': ''},
+    'damage_unavailable': {'hi': 'नुकसान की जानकारी उपलब्ध नहीं है।', 'kn': 'ಹಾನಿಯ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ।', 'ta': 'சேதத் தகவல் கிடைக்கவில்லை.', 'te': 'నష్టం సమాచారం అందుబాటులో లేదు.', 'en': ''},
+    'management_unavailable': {'hi': 'प्रबंधन की जानकारी उपलब्ध नहीं है।', 'kn': 'ನಿರ್ವಹಣೆಯ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ।', 'ta': 'மேலாண்மைத் தகவல் கிடைக்கவில்லை.', 'te': 'నిర్వహణ సమాచారం అందుబాటులో లేదు.', 'en': ''},
+    'timeline_unavailable': {'hi': 'उपचार की समयरेखा उपलब्ध नहीं है।', 'kn': 'ಚಿಕಿತ್ಸೆಯ ವೇಳಾಪಟ್ಟಿ ಲಭ್ಯವಿಲ್ಲ।', 'ta': 'சிகிச்சை காலவரிசை கிடைக்கவில்லை.', 'te': 'చికిత్స కాలక్రమం అందుబాటులో లేదు.', 'en': ''},
+    'inspection_unavailable': {'hi': 'खेत निरीक्षण अनुसूची उपलब्ध नहीं है।', 'kn': 'ಹೊಲ ಪರಿಶೀಲನಾ ವೇಳಾಪಟ್ಟಿ ಲಭ್ಯವಿಲ್ಲ।', 'ta': 'வயல் ஆய்வு அட்டவணை கிடைக்கவில்லை.', 'te': 'పొలం తనిఖీ షెడ్యూల్ అందుబాటులో లేదు.', 'en': ''},
+    'threshold_note': {'hi': 'हमारे डेटाबेस में इस कीट के लिए प्रजाति-विशिष्ट आर्थिक क्षति सीमा की सत्यापित जानकारी उपलब्ध नहीं है। खेत की निगरानी जारी रखें और फसल-विशिष्ट मार्गदर्शन के लिए स्थानीय कृषि विशेषज्ञों से सलाह लें।', 'kn': 'ನಮ್ಮ ಡೇಟಾಬೇಸ್\u200cನಲ್ಲಿ ಈ ಕೀಟಕ್ಕೆ ಪ್ರಭೇದ-ನಿರ್ದಿಷ್ಟ ಆರ್ಥಿಕ ಹಾನಿ ಮಿತಿಯ ಪರಿಶೀಲಿತ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ. ಹೊಲದ ಮೇಲ್ವಿಚಾರಣೆ ಮುಂದುವರಿಸಿ ಮತ್ತು ಬೆಳೆಗೆ ಸಂಬಂಧಿಸಿದ ಮಾರ್ಗದರ್ಶನಕ್ಕಾಗಿ ಸ್ಥಳೀಯ ಕೃಷಿ ತಜ್ಞರನ್ನು ಸಂಪರ್ಕಿಸಿ।', 'ta': 'இந்தப் பூச்சிக்கான இன-சார்ந்த பொருளாதார சேத வரம்பு பற்றிய சரிபார்க்கப்பட்ட தகவல் எங்கள் தரவுத்தளத்தில் இல்லை. வயலை தொடர்ந்து கண்காணித்து, பயிர் சார்ந்த வழிகாட்டுதலுக்கு உள்ளூர் வேளாண் நிபுணர்களை அணுகவும்.', 'te': 'ఈ పురుగుకు సంబంధించిన జాతి-ప్రత్యేక ఆర్థిక నష్టం పరిమితిపై ధృవీకరించిన సమాచారం మా డేటాబేస్\u200cలో లేదు. పొలాన్ని నిరంతరం పరిశీలించండి; పంటకు సంబంధించిన మార్గదర్శకత్వం కోసం స్థానిక వ్యవసాయ నిపుణులను సంప్రదించండి.', 'en': ''},
+    'product_unavailable': {'hi': 'वर्तमान डेटाबेस में इस कीट और फसल के लिए किसी विशिष्ट उत्पाद की पुष्टि नहीं की गई है। उत्पाद चुनने से पहले स्थानीय कृषि विस्तार मार्गदर्शन लें।', 'kn': 'ಪ್ರಸ್ತುತ ಡೇಟಾಬೇಸ್\u200cನಲ್ಲಿ ಈ ಕೀಟ ಮತ್ತು ಬೆಳೆಗೆ ನಿರ್ದಿಷ್ಟ ಉತ್ಪನ್ನವನ್ನು ದೃಢೀಕರಿಸಲಾಗಿಲ್ಲ. ಉತ್ಪನ್ನ ಆಯ್ಕೆಮಾಡುವ ಮೊದಲು ಸ್ಥಳೀಯ ಕೃಷಿ ವಿಸ್ತರಣಾ ಮಾರ್ಗದರ್ಶನ ಪಡೆಯಿರಿ।', 'ta': 'தற்போதைய தரவுத்தளத்தில் இந்தப் பூச்சி மற்றும் பயிருக்கான குறிப்பிட்ட தயாரிப்பு எதுவும் சரிபார்க்கப்படவில்லை. தயாரிப்பைத் தேர்வுசெய்வதற்கு முன் உள்ளூர் வேளாண் விரிவாக்க வழிகாட்டுதலைப் பெறவும்.', 'te': 'ప్రస్తుత డేటాబేస్\u200cలో ఈ పురుగు మరియు పంటకు నిర్దిష్ట ఉత్పత్తి ధృవీకరించబడలేదు. ఉత్పత్తిని ఎంచుకునే ముందు స్థానిక వ్యవసాయ విస్తరణ మార్గదర్శకత్వాన్ని పొందండి.', 'en': ''},
+    'cost_pending': {'hi': 'लागत की जानकारी अभी उपलब्ध नहीं है। स्थानीय उत्पाद और उपयोग की लागत की पुष्टि होने के बाद कीमतें जोड़ी जाएँगी।', 'kn': 'ವೆಚ್ಚದ ಮಾಹಿತಿ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ. ಸ್ಥಳೀಯ ಉತ್ಪನ್ನ ಮತ್ತು ಬಳಕೆಯ ವೆಚ್ಚ ದೃಢಪಟ್ಟ ನಂತರ ಬೆಲೆಗಳನ್ನು ಸೇರಿಸಲಾಗುತ್ತದೆ।', 'ta': 'செலவுத் தகவல் இன்னும் கிடைக்கவில்லை. உள்ளூர் தயாரிப்பு மற்றும் பயன்பாட்டு செலவுகள் சரிபார்க்கப்பட்ட பிறகு விலைகள் சேர்க்கப்படும்.', 'te': 'ఖర్చు సమాచారం ప్రస్తుతం అందుబాటులో లేదు. స్థానిక ఉత్పత్తి మరియు వినియోగ ఖర్చులు ధృవీకరించిన తర్వాత ధరలు జోడించబడతాయి.', 'en': ''},
+    'prevention_unavailable': {'hi': 'रोकथाम की जानकारी उपलब्ध नहीं है।', 'kn': 'ತಡೆಗಟ್ಟುವಿಕೆಯ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ।', 'ta': 'தடுப்பு தகவல் கிடைக்கவில்லை.', 'te': 'నివారణ సమాచారం అందుబాటులో లేదు.', 'en': ''},
+    'followup_unavailable': {'hi': 'आगे की कार्रवाई की जानकारी उपलब्ध नहीं है।', 'kn': 'ಮುಂದಿನ ಕ್ರಮದ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ।', 'ta': 'தொடர்நடவடிக்கை தகவல் கிடைக்கவில்லை.', 'te': 'తదుపరి చర్యల సమాచారం అందుబాటులో లేదు.', 'en': ''},
+    'catalogue_intro': {'hi': 'नीचे दी गई ब्रांड जानकारी पहचाने गए धान के कीट से जोड़ी गई है। निर्माता की जानकारी और ऑनलाइन विक्रेता की कीमतें केवल संदर्भ के लिए हैं; वे वर्तमान पैक लेबल या स्थानीय कृषि सलाह का विकल्प नहीं हैं।', 'kn': 'ಕೆಳಗಿನ ಬ್ರ್ಯಾಂಡ್ ಮಾಹಿತಿ ಗುರುತಿಸಲಾದ ಭತ್ತದ ಕೀಟಕ್ಕೆ ಸಂಬಂಧಿಸಿದೆ. ತಯಾರಕರ ಮಾಹಿತಿ ಮತ್ತು ಆನ್\u200cಲೈನ್ ಮಾರಾಟಗಾರರ ಬೆಲೆಗಳು ಉಲ್ಲೇಖಕ್ಕಾಗಿ ಮಾತ್ರ; ಅವು ಪ್ರಸ್ತುತ ಪ್ಯಾಕ್ ಲೇಬಲ್ ಅಥವಾ ಸ್ಥಳೀಯ ಕೃಷಿ ಸಲಹೆಗೆ ಪರ್ಯಾಯವಲ್ಲ।', 'ta': 'கீழே உள்ள பிராண்ட் தகவல் கண்டறியப்பட்ட நெல் பூச்சியுடன் இணைக்கப்பட்டுள்ளது. உற்பத்தியாளர் தகவலும் ஆன்லைன் விற்பனையாளர் விலைகளும் குறிப்புக்காக மட்டுமே; அவை தற்போதைய தயாரிப்பு லேபிள் அல்லது உள்ளூர் வேளாண் ஆலோசனைக்கு மாற்றாகாது.', 'te': 'క్రింద ఉన్న బ్రాండ్ సమాచారం గుర్తించిన వరి పురుగుతో అనుసంధానించబడింది. తయారీదారు సమాచారం మరియు ఆన్\u200cలైన్ విక్రేత ధరలు సూచన కోసం మాత్రమే; అవి ప్రస్తుత ఉత్పత్తి లేబుల్ లేదా స్థానిక వ్యవసాయ సలహాకు ప్రత్యామ్నాయం కావు.', 'en': ''},
+    'no_brand_products': {'hi': 'इस धान के कीट के लिए अभी कोई ब्रांड-विशिष्ट उत्पाद सूचीबद्ध नहीं है।', 'kn': 'ಈ ಭತ್ತದ ಕೀಟಕ್ಕೆ ಪ್ರಸ್ತುತ ಯಾವುದೇ ಬ್ರ್ಯಾಂಡ್-ನಿರ್ದಿಷ್ಟ ಉತ್ಪನ್ನಗಳನ್ನು ಜೋಡಿಸಲಾಗಿಲ್ಲ।', 'ta': 'இந்த நெல் பூச்சிக்காக தற்போது பிராண்ட் சார்ந்த தயாரிப்புகள் இணைக்கப்படவில்லை.', 'te': 'ఈ వరి పురుగుకు ప్రస్తుతం బ్రాండ్-ప్రత్యేక ఉత్పత్తులు ఏవీ అనుసంధానించబడలేదు.', 'en': ''},
+    'not_confirmed_dose': {'hi': 'इस ब्रांड के लिए खुराक की पुष्टि नहीं हुई है। मात्रा की गणना बंद है।', 'kn': 'ಈ ಬ್ರ್ಯಾಂಡ್\u200cಗೆ ಪ್ರಮಾಣ ದೃಢೀಕರಿಸಲಾಗಿಲ್ಲ. ಪ್ರಮಾಣದ ಲೆಕ್ಕಾಚಾರ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ।', 'ta': 'இந்த பிராண்டிற்கான அளவு உறுதிப்படுத்தப்படவில்லை. அளவு கணக்கீடு முடக்கப்பட்டுள்ளது.', 'te': 'ఈ బ్రాండ్\u200cకు మోతాదు ధృవీకరించబడలేదు. పరిమాణ గణన నిలిపివేయబడింది.', 'en': ''},
+    'price_not_found': {'hi': 'कीमत उपलब्ध नहीं है', 'kn': 'ಬೆಲೆ ಲಭ್ಯವಿಲ್ಲ', 'ta': 'விலை கிடைக்கவில்லை', 'te': 'ధర కనుగొనబడలేదు', 'en': ''},
+    'packs_unavailable': {'hi': 'इस ब्रांड के लिए पैक आकार और कीमतें अभी उपलब्ध नहीं हैं।', 'kn': 'ಈ ಬ್ರ್ಯಾಂಡ್\u200cಗೆ ಪ್ಯಾಕ್ ಗಾತ್ರಗಳು ಮತ್ತು ಬೆಲೆಗಳು ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ।', 'ta': 'இந்த பிராண்டிற்கான பேக் அளவுகள் மற்றும் விலைகள் இன்னும் கிடைக்கவில்லை.', 'te': 'ఈ బ్రాండ్\u200cకు ప్యాక్ పరిమాణాలు మరియు ధరలు ఇంకా అందుబాటులో లేవు.', 'en': ''},
+    'calculator_intro': {'hi': 'अपने खेत का क्षेत्रफल दर्ज करें और उत्पाद चुनें। कैलकुलेटर उपलब्ध होने पर निर्माता द्वारा प्रकाशित खुराक सीमा दिखाता है। पैक की लागत का अनुमान तभी दिया जाता है जब डेटाबेस में संबंधित पैक की कीमतें उपलब्ध हों।', 'kn': 'ನಿಮ್ಮ ಹೊಲದ ವಿಸ್ತೀರ್ಣ ನಮೂದಿಸಿ ಮತ್ತು ಉತ್ಪನ್ನವನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಲಭ್ಯವಿದ್ದರೆ ತಯಾರಕರು ಪ್ರಕಟಿಸಿದ ಪ್ರಮಾಣದ ವ್ಯಾಪ್ತಿಯನ್ನು ಕ್ಯಾಲ್ಕುಲೇಟರ್ ತೋರಿಸುತ್ತದೆ. ಡೇಟಾಬೇಸ್\u200cನಲ್ಲಿ ಹೊಂದಾಣಿಕೆಯ ಪ್ಯಾಕ್ ಬೆಲೆಗಳಿದ್ದಾಗ ಮಾತ್ರ ಪ್ಯಾಕ್ ವೆಚ್ಚ ಅಂದಾಜಿಸಲಾಗುತ್ತದೆ।', 'ta': 'உங்கள் வயல் பரப்பை உள்ளிட்டு தயாரிப்பைத் தேர்ந்தெடுக்கவும். கிடைக்கும் இடங்களில் உற்பத்தியாளர் வெளியிட்ட அளவு வரம்பை கணிப்பான் காட்டும். தரவுத்தளத்தில் பொருந்தும் பேக் விலைகள் இருந்தால் மட்டுமே பேக் செலவு கணக்கிடப்படும்.', 'te': 'మీ పొలం విస్తీర్ణాన్ని నమోదు చేసి ఉత్పత్తిని ఎంచుకోండి. అందుబాటులో ఉంటే తయారీదారు ప్రచురించిన మోతాదు పరిధిని కాలిక్యులేటర్ చూపిస్తుంది. డేటాబేస్\u200cలో సరిపోలే ప్యాక్ ధరలు ఉన్నప్పుడే ప్యాక్ ఖర్చు అంచనా వేయబడుతుంది.', 'en': ''},
+    'price_disclaimer': {'hi': 'ऑनलाइन विक्रेता की कीमतें केवल सांकेतिक जानकारी हैं, MRP या स्थानीय कीमत की गारंटी नहीं। खरीदने या उपयोग करने से पहले वर्तमान उत्पाद लेबल, पंजीकरण, कीमत और स्थानीय उपयुक्तता की पुष्टि करें। केवल AI अनुमान के आधार पर कीटनाशक न डालें।', 'kn': 'ಆನ್\u200cಲೈನ್ ಮಾರಾಟಗಾರರ ಬೆಲೆಗಳು ಸೂಚಕ ಮಾಹಿತಿ ಮಾತ್ರ; MRP ಅಥವಾ ಸ್ಥಳೀಯ ಬೆಲೆಯ ಖಾತರಿಯಲ್ಲ. ಖರೀದಿ ಅಥವಾ ಬಳಕೆಗೆ ಮೊದಲು ಪ್ರಸ್ತುತ ಉತ್ಪನ್ನ ಲೇಬಲ್, ನೋಂದಣಿ, ಬೆಲೆ ಮತ್ತು ಸ್ಥಳೀಯ ಸೂಕ್ತತೆಯನ್ನು ದೃಢೀಕರಿಸಿ. AI ಊಹೆಯ ಆಧಾರದ ಮೇಲೆ ಮಾತ್ರ ಕೀಟನಾಶಕ ಬಳಸಬೇಡಿ।', 'ta': 'ஆன்லைன் விற்பனையாளர் விலைகள் குறிப்பு மதிப்புகள் மட்டுமே; MRP அல்லது உள்ளூர் விலைக்கான உத்தரவாதமல்ல. வாங்குவதற்கு அல்லது பயன்படுத்துவதற்கு முன் தற்போதைய தயாரிப்பு லேபிள், பதிவு, விலை மற்றும் உள்ளூர் பொருத்தத்தை உறுதிப்படுத்தவும். AI கணிப்பை மட்டும் வைத்து பூச்சிக்கொல்லி பயன்படுத்த வேண்டாம்.', 'te': 'ఆన్\u200cలైన్ విక్రేత ధరలు సూచనాత్మకమైనవి మాత్రమే; అవి MRP లేదా స్థానిక ధరకు హామీ కావు. కొనుగోలు లేదా వినియోగానికి ముందు ప్రస్తుత ఉత్పత్తి లేబుల్, నమోదు, ధర మరియు స్థానిక అనుకూలతను నిర్ధారించండి. AI అంచనాను మాత్రమే ఆధారంగా చేసుకుని పురుగుమందును వాడవద్దు.', 'en': ''},
+    'example': {'hi': 'उदाहरण: 2.5', 'kn': 'ಉದಾಹರಣೆ: 2.5', 'ta': 'எடுத்துக்காட்டு: 2.5', 'te': 'ఉదాహరణ: 2.5', 'en': ''},
+    'calculation_failed': {'hi': 'गणना पूरी नहीं हो सकी।', 'kn': 'ಲೆಕ್ಕಾಚಾರ ಪೂರ್ಣಗೊಳಿಸಲಾಗಲಿಲ್ಲ।', 'ta': 'கணக்கீட்டை முடிக்க முடியவில்லை.', 'te': 'గణనను పూర్తి చేయలేకపోయాం.', 'en': ''},
+    'no_verified_dose': {'hi': 'सत्यापित ब्रांड-विशिष्ट खुराक उपलब्ध नहीं है।', 'kn': 'ಪರಿಶೀಲಿತ ಬ್ರ್ಯಾಂಡ್-ನಿರ್ದಿಷ್ಟ ಪ್ರಮಾಣ ಲಭ್ಯವಿಲ್ಲ।', 'ta': 'சரிபார்க்கப்பட்ட பிராண்ட் சார்ந்த அளவு கிடைக்கவில்லை.', 'te': 'ధృవీకరించిన బ్రాండ్-ప్రత్యేక మోతాదు అందుబాటులో లేదు.', 'en': ''},
+    'pack_cost_missing': {'hi': 'पैक की लागत उपलब्ध नहीं है, क्योंकि इस ब्रांड के सत्यापित पैक मूल्य डेटाबेस में मौजूद नहीं हैं।', 'kn': 'ಈ ಬ್ರ್ಯಾಂಡ್\u200cನ ಪರಿಶೀಲಿತ ಪ್ಯಾಕ್ ಬೆಲೆಗಳು ಡೇಟಾಬೇಸ್\u200cನಲ್ಲಿ ಇಲ್ಲದಿರುವುದರಿಂದ ಪ್ಯಾಕ್ ವೆಚ್ಚ ಲಭ್ಯವಿಲ್ಲ।', 'ta': 'இந்த பிராண்டிற்கான சரிபார்க்கப்பட்ட பேக் விலைகள் தரவுத்தளத்தில் இல்லாததால் பேக் செலவு கிடைக்கவில்லை.', 'te': 'ఈ బ్రాండ్\u200cకు ధృవీకరించిన ప్యాక్ ధరలు డేటాబేస్\u200cలో లేనందున ప్యాక్ ఖర్చు అందుబాటులో లేదు.', 'en': ''},
+    'unable_calculate': {'hi': 'गणना नहीं हो सकी। कृपया पुनः प्रयास करें।', 'kn': 'ಲೆಕ್ಕಾಚಾರ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ।', 'ta': 'கணக்கிட முடியவில்லை. மீண்டும் முயற்சிக்கவும்.', 'te': 'గణించలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.', 'en': ''},
+    'cultural': {'hi': 'सांस्कृतिक प्रबंधन', 'kn': 'ಸಾಂಸ್ಕೃತಿಕ ನಿರ್ವಹಣೆ', 'ta': 'பண்பாட்டு மேலாண்மை', 'te': 'సాగు పద్ధతుల నిర్వహణ', 'en': ''},
+    'biological': {'hi': 'जैविक प्रबंधन', 'kn': 'ಜೈವಿಕ ನಿರ್ವಹಣೆ', 'ta': 'உயிரியல் மேலாண்மை', 'te': 'జీవ నియంత్రణ', 'en': ''},
+    'chemical': {'hi': 'रासायनिक प्रबंधन', 'kn': 'ರಾಸಾಯನಿಕ ನಿರ್ವಹಣೆ', 'ta': 'இரசாயன மேலாண்மை', 'te': 'రసాయన నిర్వహణ', 'en': ''},
+    'organic': {'hi': 'जैविक/प्राकृतिक विकल्प', 'kn': 'ಸಾವಯವ/ನೈಸರ್ಗಿಕ ಆಯ್ಕೆಗಳು', 'ta': 'இயற்கை/அங்கக விருப்பங்கள்', 'te': 'సేంద్రీయ / సహజ ఎంపికలు', 'en': ''},
+    'immediate_action': {'hi': 'तत्काल कार्रवाई', 'kn': 'ತಕ್ಷಣದ ಕ್ರಮ', 'ta': 'உடனடி நடவடிக்கை', 'te': 'తక్షణ చర్య', 'en': ''},
+    'short_term_action': {'hi': 'अल्पकालिक कार्रवाई', 'kn': 'ಅಲ್ಪಾವಧಿ ಕ್ರಮ', 'ta': 'குறுகியகால நடவடிக்கை', 'te': 'స్వల్పకాలిక చర్య', 'en': ''},
+    'long_term_action': {'hi': 'दीर्घकालिक कार्रवाई', 'kn': 'ದೀರ್ಘಾವಧಿ ಕ್ರಮ', 'ta': 'நீண்டகால நடவடிக்கை', 'te': 'దీర్ఘకాలిక చర్య', 'en': ''},
+} %}
+{{ translations.get(key, {}).get(current_language, key) }}
+{% endmacro %}
+
+<header>
+    <a class="brand" href="{{ url_for('index') }}">🌿 PlantCare AI</a>
+    <nav class="header-nav" aria-label="Main navigation">
+        <a href="{{ url_for('index') }}">{{ t('home') }}</a>
+        <a href="{{ url_for('history') }}">{{ t('history') }}</a>
+        <a href="{{ url_for('analytics') }}">{{ t('analytics') }}</a>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Switch to dark mode">🌙</button>
+    </nav>
+</header>
+
+<!-- PAGE HEADING -->
+<section class="page-hero">
+    <div class="page-hero-inner">
+        <h1>🌱 {{ t('pest_results') }}</h1>
+        <p>{{ t('analysed_pest') }}</p>
+    </div>
+</section>
+
+<main class="container">
+
+    <!-- Jump links are built from the cards below by the script at the end of the page -->
+    <nav class="jump" id="jumpNav" aria-label="Page sections" hidden></nav>
+
+
+    <!-- AI PREDICTION -->
+
+    <section class="card" id="prediction">
+
+        <h2>🔍 {{ t('ai_pest_prediction') }}</h2>
+
+        <div class="result-grid">
+
+            <figure class="image-frame">
+                <img
+                    src="{{ image_url }}"
+                    alt="{{ t('uploaded_pest') }}"
+                    class="pest-image"
+                >
+            </figure>
+
+            <div class="details">
+
+                <div class="result-head">
+                    <div class="ring" style="--p: {{ '%.2f'|format(confidence) }}">
+                        <div class="ring-inner">
+                            <b>{{ "%.1f"|format(confidence) }}%</b>
+                            <small>score</small>
+                        </div>
+                    </div>
+                    <div class="result-name">{{ prediction }}</div>
+                </div>
+
+                <dl class="info-list">
+                    <div class="info-item">
+                        <dt>{{ t('predicted_pest') }}</dt>
+                        <dd>{{ prediction }}</dd>
+                    </div>
+                    <div class="info-item">
+                        <dt>{{ t('selected_crop') }}</dt>
+                        <dd>{{ crop }}</dd>
+                    </div>
+                    <div class="info-item">
+                        <dt>{{ t('model_score') }}</dt>
+                        <dd>{{ "%.2f"|format(confidence) }}%</dd>
+                    </div>
+                </dl>
+
+                <p class="confidence-note">
+                    {{ t('prediction_score') }}
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- TOP 3 PEST PREDICTIONS -->
+
+    {% if top_predictions %}
+
+    <section class="card" id="alternatives">
+
+        <h2>📊 {{ t('top3_pest') }}</h2>
+
+        <p>
+            {{ t('top3_pest_desc') }}
+        </p>
+
+        {% for item in top_predictions %}
+
+        <div class="prediction-item{% if loop.first %} top-match{% endif %}">
+
+            <div class="prediction-header">
+
+                <span class="prediction-name">
+                    <span class="rank">{{ loop.index }}</span>{{ tr(item.pest_name) }}
+                </span>
+
+                <span class="prediction-score">
+                    {{ "%.2f"|format(item.score) }}%
+                </span>
+
+            </div>
+
+            <div class="meter" role="img" aria-label="{{ tr(item.pest_name) }} model score {{ '%.2f'|format(item.score) }} percent">
+                <i style="--p: {{ '%.2f'|format(item.score) }}"></i>
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+        <p class="top-predictions-note">
+            {{ t('pest_softmax_note') }}
+        </p>
+
+    </section>
+
+    {% endif %}
+
+
+    <!-- CONFIDENCE-BASED WARNING -->
+
+    {% if prediction_warning %}
+
+    <section class="card" id="reliability">
+
+        <h2>⚠ {{ t('prediction_reliability') }}</h2>
+
+        <div class="prediction-warning {{ prediction_warning.level }}">
+
+            <strong>
+                {{ tr(prediction_warning.title) }}
+            </strong>
+
+            <p>
+                {{ tr(prediction_warning.message) }}
+            </p>
+
+            <p>
+                <strong>{{ t('top_prediction_score') }}</strong>
+                {{ "%.2f"|format(confidence) }}%
+            </p>
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+
+    <!-- CROP COMPATIBILITY -->
+
+    <section class="card" id="status">
+
+        <h2>📋 {{ t('crop_recommendation_status') }}</h2>
+
+        {% if recommendation.status == "verified" %}
+
+            <div class="status success">
+
+                <strong>{{ t('verified_available') }}</strong>
+
+                <p>
+                    {{ ui('verified_info')|replace('{{ prediction }}', prediction)|replace('{{ crop }}', crop) }}
+                </p>
+
+            </div>
+
+        {% elif recommendation.status == "crop_mismatch" %}
+
+            <div class="status warning">
+
+                <strong>{{ t('crop_mismatch') }}</strong>
+
+                <p>
+                    {{ ui('mismatch_intro') }} <strong>{{ prediction }}</strong> {{ ui('mismatch_middle') }} <strong>{{ crop }}</strong>.
+                </p>
+
+                {% if recommendation.affected_crops %}
+
+                    <p>
+                        <strong>{{ t('documented_crops') }}</strong>
+
+                        {% if recommendation.affected_crops is string %}
+                            {{ tr(recommendation.affected_crops) }}
+                        {% else %}
+                            {{ recommendation.affected_crops | join(", ") }}
+                        {% endif %}
+                    </p>
+
+                {% endif %}
+
+                <p>
+                    {{ ui('mismatch_note') }}
+                </p>
+
+            </div>
+
+        {% elif recommendation.status == "low_confidence" %}
+
+            <div class="status warning">
+
+                <strong>{{ t('low_model_score') }}</strong>
+
+                <p>
+                    {{ ui('low_score_note') }}
+                </p>
+
+            </div>
+
+        {% elif recommendation.status == "needs_research" %}
+
+            <div class="status warning">
+
+                <strong>{{ t('needs_verification') }}</strong>
+
+                <p>
+                    {{ ui('research_note') }}
+                </p>
+
+            </div>
+
+        {% elif recommendation.status == "invalid_prediction_score" %}
+
+            <div class="status danger">
+
+                <strong>{{ t('invalid_score') }}</strong>
+
+                <p>
+                    {{ ui('invalid_score_note') }}
+                </p>
+
+            </div>
+
+        {% elif recommendation.status == "invalid_crop" %}
+
+            <div class="status danger">
+
+                <strong>{{ t('invalid_crop') }}</strong>
+
+                <p>
+                    {{ ui('invalid_crop_note') }}
+                </p>
+
+            </div>
+
+        {% else %}
+
+            <div class="status warning">
+
+                <strong>{{ ui('status_default') }}</strong>
+
+                <p>
+                    {{ recommendation.message or
+                       ui('status_default_note') }}
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- PEST RECOMMENDATIONS -->
+
+    {% if recommendation.recommendation_available %}
+
+    <section class="card recommendations" id="management">
+
+        <h2>🌿 {{ t('pest_management') }}</h2>
+
+        {% if recommendation.status != "verified" %}
+
+            <div class="status warning">
+
+                <strong>{{ t('recommendation_needs_verification') }}</strong>
+
+                <p>
+                    {{ ui('reference_warning') }}
+                </p>
+
+                {% if recommendation.status == "low_confidence" %}
+
+                    <p>
+                        {{ ui('low_uncertain') }}
+                    </p>
+
+                {% elif recommendation.status == "crop_mismatch" %}
+
+                    <p>
+                        {{ ui('crop_mismatch_note') }}
+                    </p>
+
+                {% elif recommendation.status == "needs_research" %}
+
+                    <p>
+                        {{ ui('verify_before_use') }}
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- 1. SYMPTOMS -->
+
+        <h3>1. {{ t('common_symptoms') }}</h3>
+
+        {% if recommendation.symptoms %}
+
+            <ul>
+
+                {% for item in recommendation.symptoms %}
+                    <li>{{ tr(item) }}</li>
+                {% endfor %}
+
+            </ul>
+
+        {% else %}
+
+            <p>{{ ui('symptom_unavailable') }}</p>
+
+        {% endif %}
+
+
+        <!-- 2. AFFECTED CROPS -->
+
+        <h3>2. {{ t('affected_crops') }}</h3>
+
+        {% if recommendation.affected_crops %}
+
+            {% if recommendation.affected_crops is string %}
+
+                <p>{{ tr(recommendation.affected_crops) }}</p>
+
+            {% else %}
+
+                <ul>
+
+                    {% for item in recommendation.affected_crops %}
+                        <li>{{ tr(item) }}</li>
+                    {% endfor %}
+
+                </ul>
+
+            {% endif %}
+
+        {% else %}
+
+            <p>{{ ui('crop_unavailable') }}</p>
+
+        {% endif %}
+
+
+        <!-- 3. DAMAGE -->
+
+        <h3>3. {{ t('damage_type') }}</h3>
+
+        {% if recommendation.damage %}
+
+            {% if recommendation.damage is string %}
+
+                <p>{{ tr(recommendation.damage) }}</p>
+
+            {% else %}
+
+                <ul>
+
+                    {% for item in recommendation.damage %}
+                        <li>{{ tr(item) }}</li>
+                    {% endfor %}
+
+                </ul>
+
+            {% endif %}
+
+        {% else %}
+
+            <p>{{ ui('damage_unavailable') }}</p>
+
+        {% endif %}
+
+
+        <!-- 4. MANAGEMENT METHODS -->
+
+        <h3>4. {{ t('management_methods') }}</h3>
+
+        {% if recommendation.management %}
+
+            {% if recommendation.management is mapping %}
+
+                {% for category, methods in recommendation.management.items() %}
+
+                    <h4>{{ ui(category | lower | replace('_', ' ')) if category | lower in ['cultural', 'biological', 'chemical', 'organic'] else tr(category | replace('_', ' ') | title) }}</h4>
+
+                    {% if methods is string %}
+
+                        <p>{{ tr(methods) }}</p>
+
+                    {% elif methods is iterable %}
+
+                        <ul>
+
+                            {% for method in methods %}
+                                <li>{{ tr(method) }}</li>
+                            {% endfor %}
+
+                        </ul>
+
+                    {% else %}
+
+                        <p>{{ tr(methods) }}</p>
+
+                    {% endif %}
+
+                {% endfor %}
+
+            {% else %}
+
+                <ul>
+
+                    {% for method in recommendation.management %}
+                        <li>{{ tr(method) }}</li>
+                    {% endfor %}
+
+                </ul>
+
+            {% endif %}
+
+        {% else %}
+
+            <p>{{ ui('management_unavailable') }}</p>
+
+        {% endif %}
+
+
+        {% if recommendation.status != "verified" %}
+        <!-- TREATMENT AND INSPECTION REFERENCE FOR UNVERIFIED RECORDS -->
+
+        <!-- 5. TREATMENT TIMELINE -->
+
+        <h3>5. {{ t('treatment_plan') }}</h3>
+
+        {% if recommendation.treatment_plan %}
+
+            {% if recommendation.treatment_plan is mapping %}
+
+                {% for stage, actions in recommendation.treatment_plan.items() %}
+
+                    <h4>{{ ui(stage | lower | replace('_', ' ')) if stage | lower in ['immediate action', 'short term action', 'long term action'] else tr(stage | replace('_', ' ') | title) }}</h4>
+
+                    {% if actions is string %}
+
+                        <p>{{ tr(actions) }}</p>
+
+                    {% elif actions is iterable %}
+
+                        <ul>
+
+                            {% for action in actions %}
+                                <li>{{ tr(action) }}</li>
+                            {% endfor %}
+
+                        </ul>
+
+                    {% else %}
+
+                        <p>{{ tr(actions) }}</p>
+
+                    {% endif %}
+
+                {% endfor %}
+
+            {% else %}
+
+                <ul>
+
+                    {% for action in recommendation.treatment_plan %}
+                        <li>{{ tr(action) }}</li>
+                    {% endfor %}
+
+                </ul>
+
+            {% endif %}
+
+        {% else %}
+
+            <p>{{ ui('timeline_unavailable') }}</p>
+
+        {% endif %}
+
+
+        <!-- 6. INSPECTION SCHEDULE -->
+
+        <h3>6. {{ t('inspection_schedule') }}</h3>
+
+        {% if recommendation.inspection_schedule %}
+
+            {% if recommendation.inspection_schedule is mapping %}
+
+                <ul>
+
+                    {% for stage, instruction in recommendation.inspection_schedule.items() %}
+
+                        <li>
+
+                            <strong>
+                                {{ ui(stage | lower | replace('_', ' ')) if stage | lower in ['immediate action', 'short term action', 'long term action'] else tr(stage | replace('_', ' ') | title) }}:
+                            </strong>
+
+                            {% if instruction is string %}
+
+                                {{ tr(instruction) }}
+
+                            {% elif instruction is iterable %}
+
+                                {{ tr(instruction | join(", ")) }}
+
+                            {% else %}
+
+                                {{ tr(instruction) }}
+
+                            {% endif %}
+
+                        </li>
+
+                    {% endfor %}
+
+                </ul>
+
+            {% elif recommendation.inspection_schedule is string %}
+
+                <p>{{ recommendation.inspection_schedule }}</p>
+
+            {% else %}
+
+                <ul>
+
+                    {% for item in recommendation.inspection_schedule %}
+
+                        <li>
+
+                            {% if item is mapping %}
+
+                                {% for key, value in item.items() %}
+
+                                    <strong>
+                                        {{ tr(key | replace("_", " ") | title) }}:
+                                    </strong>
+
+                                    {{ tr(value) }}
+
+                                    {% if not loop.last %} — {% endif %}
+
+                                {% endfor %}
+
+                            {% else %}
+
+                                {{ tr(item) }}
+
+                            {% endif %}
+
+                        </li>
+
+                    {% endfor %}
+
+                </ul>
+
+            {% endif %}
+
+        {% else %}
+
+            <p>{{ ui('inspection_unavailable') }}</p>
+
+        {% endif %}
+        {% endif %}
+
+
+        <!-- 7. SEVERITY AND MONITORING GUIDANCE -->
+
+        <h3>7. {{ tr(t('severity_monitoring')) }}</h3>
+
+        {% if recommendation.severity_guidance %}
+
+            <p>
+                {{ tr(t('threshold_intro')) }}
+            </p>
+
+            <ul>
+
+                {% for item in recommendation.severity_guidance %}
+
+                    <li>
+
+                        {% if item is mapping %}
+
+                            {% for key, value in item.items() %}
+
+                                <strong>
+                                    {{ tr(key | replace("_", " ") | title) }}:
+                                </strong>
+
+                                {{ tr(value) }}
+
+                                {% if not loop.last %} — {% endif %}
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            {{ tr(item) }}
+
+                        {% endif %}
+
+                    </li>
+
+                {% endfor %}
+
+            </ul>
+
+        {% else %}
+
+            <p>
+                {{ ui('threshold_note') }}
+            </p>
+
+        {% endif %}
+
+
+        <!-- 8. RECOMMENDED PRODUCTS -->
+
+        <h3>8. {{ tr(t('recommended_products')) }}</h3>
+
+        {% if recommendation.products %}
+
+            <ul>
+
+                {% for product in recommendation.products %}
+
+                    <li>
+
+                        {% if product is mapping %}
+
+                            {% for key, value in product.items() %}
+
+                                <strong>
+                                    {{ tr(key | replace("_", " ") | title) }}:
+                                </strong>
+
+                                {{ tr(value) }}
+
+                                {% if not loop.last %} — {% endif %}
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            {{ product }}
+
+                        {% endif %}
+
+                    </li>
+
+                {% endfor %}
+
+            </ul>
+
+        {% else %}
+
+            <p>
+                {{ ui('product_unavailable') }}
+            </p>
+
+        {% endif %}
+
+
+        <!-- 9. ESTIMATED TREATMENT COST -->
+
+        <h3>9. {{ tr(t('estimated_cost')) }}</h3>
+
+        {% if recommendation.estimated_cost %}
+
+            {% set cost = recommendation.estimated_cost %}
+
+            {% if cost.minimum is not none or cost.maximum is not none %}
+
+                <p>
+                    <strong>{{ tr(t('estimated_range')) }}</strong>
+
+                    {% if cost.minimum is not none %}
+                        {{ cost.currency }} {{ cost.minimum }}
+                    {% else %}
+                        {{ tr('Not available') }}
+                    {% endif %}
+
+                    –
+
+                    {% if cost.maximum is not none %}
+                        {{ cost.currency }} {{ cost.maximum }}
+                    {% else %}
+                        {{ tr('Not available') }}
+                    {% endif %}
+                </p>
+
+            {% else %}
+
+                <p>
+                    {{ ui('cost_pending') }}
+                </p>
+
+            {% endif %}
+
+        {% else %}
+
+            <p>{{ ui('cost_pending') }}</p>
+
+        {% endif %}
+
+
+        <!-- 10. PREVENTION -->
+
+        <h3>10. {{ t('prevention') }}</h3>
+
+        {% if recommendation.prevention %}
+
+            {% if recommendation.prevention is string %}
+
+                <p>{{ recommendation.prevention }}</p>
+
+            {% else %}
+
+                <ul>
+
+                    {% for item in recommendation.prevention %}
+                        <li>{{ tr(item) }}</li>
+                    {% endfor %}
+
+                </ul>
+
+            {% endif %}
+
+        {% else %}
+
+            <p>{{ ui('prevention_unavailable') }}</p>
+
+        {% endif %}
+
+
+        <!-- 11. FOLLOW-UP -->
+
+        <h3>11. {{ t('follow_up') }}</h3>
+
+        {% if recommendation.follow_up %}
+
+            {% if recommendation.follow_up is string %}
+
+                <p>{{ tr(recommendation.follow_up) }}</p>
+
+            {% elif recommendation.follow_up is mapping %}
+
+                <ul>
+
+                    {% for key, value in recommendation.follow_up.items() %}
+
+                        <li>
+
+                            <strong>
+                                {{ tr(key | replace("_", " ") | title) }}:
+                            </strong>
+
+                            {% if value is string %}
+
+                                {{ tr(value) }}
+
+                            {% elif value is mapping %}
+
+                                {% for subkey, subvalue in value.items() %}
+
+                                    {{ subkey | replace("_", " ") | title }}:
+                                    {{ subvalue }}
+
+                                    {% if not loop.last %}; {% endif %}
+
+                                {% endfor %}
+
+                            {% elif value is iterable %}
+
+                                {{ value | join(", ") }}
+
+                            {% else %}
+
+                                {{ tr(value) }}
+
+                            {% endif %}
+
+                        </li>
+
+                    {% endfor %}
+
+                </ul>
+
+            {% else %}
+
+                <ul>
+
+                    {% for item in recommendation.follow_up %}
+
+                        {% if item is string %}
+
+                            <li>{{ tr(item) }}</li>
+
+                        {% elif item is mapping %}
+
+                            <li>
+
+                                {% for key, value in item.items() %}
+
+                                    <strong>
+                                        {{ tr(key | replace("_", " ") | title) }}:
+                                    </strong>
+
+                                    {{ tr(value) }}
+
+                                    {% if not loop.last %}; {% endif %}
+
+                                {% endfor %}
+
+                            </li>
+
+                        {% else %}
+
+                            <li>{{ tr(item) }}</li>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </ul>
+
+            {% endif %}
+
+        {% else %}
+
+            <p>{{ ui('followup_unavailable') }}</p>
+
+        {% endif %}
+
+
+        <!-- 12. REFERENCE SOURCES -->
+
+        {% if recommendation.sources %}
+
+            <h3>12. {{ t('reference_sources') }}</h3>
+
+            <ul class="source-list">
+
+                {% for source in recommendation.sources %}
+
+                    <li>
+
+                        {% if source is mapping %}
+
+                            {% set source_name = source.get("name") or source.get("title") or source.get("source") or "Reference" %}
+
+                            {% set source_url = source.get("url") or source.get("link") %}
+
+                            {% if source_url is string and (source_url.startswith("http://") or source_url.startswith("https://")) %}
+
+                                <a href="{{ source_url }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+
+                                    {{ source_name }}
+
+                                </a>
+
+                            {% else %}
+
+                                {{ source_name }}
+
+                            {% endif %}
+
+                        {% elif source is string %}
+
+                            {% if source.startswith("http://") or source.startswith("https://") %}
+
+                                <a href="{{ source }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+
+                                    {{ source }}
+
+                                </a>
+
+                            {% else %}
+
+                                {{ source }}
+
+                            {% endif %}
+
+                        {% else %}
+
+                            {{ source }}
+
+                        {% endif %}
+
+                    </li>
+
+                {% endfor %}
+
+            </ul>
+
+        {% endif %}
+
+    </section>
+
+    {% endif %}
+
+    <!-- VERIFIED PEST TREATMENT AND MONITORING SCHEDULE -->
+    {% if recommendation.status == "verified"
+          and recommendation.treatment_schedule is defined
+          and recommendation.treatment_schedule
+          and recommendation.treatment_schedule.available
+          and recommendation.treatment_schedule.stages %}
+    <section class="card" id="schedule">
+        <h2>🗓️ {{ t('schedule_pest') if current_language != 'en' else recommendation.treatment_schedule.title
+                    if recommendation.treatment_schedule.title is defined
+                    else "Pest Treatment and Monitoring Schedule" }}</h2>
+
+        <p class="schedule-intro">
+            {{ t('schedule_intro_pest') }}
+        </p>
+
+        {% for stage in recommendation.treatment_schedule.stages %}
+        <div class="schedule-stage">
+            <h3>{{ loop.index }}. {{ tr(stage.stage) }}</h3>
+
+            {% if stage.timing %}
+                <span class="schedule-timing">{{ tr(stage.timing) }}</span>
+            {% endif %}
+
+            {% if stage.actions %}
+            <ul>
+                {% for action in stage.actions %}
+                    <li>{{ tr(action) }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+
+    <!-- RICE PRODUCT DATABASE AND BRAND-SPECIFIC COST CALCULATOR -->
+    {% if crop|lower == "rice" and rice_product_info %}
+    <section class="card recommendations" id="products">
+        <h2>🌾 {{ t('rice_catalogue') }}</h2>
+        <p>
+            {{ ui('catalogue_intro') }}
+        </p>
+
+        {% if rice_product_info.brand_products %}
+            <h3>{{ t('brand_catalogue') }}</h3>
+
+            {% for product in rice_product_info.brand_products %}
+            <div class="brand-product">
+                <h4>{{ product.brand_name }} — {{ product.manufacturer }}</h4>
+                <p><strong>{{ t('active_ingredient') }}</strong> {{ product.active_ingredient }}</p>
+                <p><strong>{{ t('formulation') }}</strong> {{ product.formulation }}</p>
+
+                {% if product.dose_min is not none and product.dose_max is not none %}
+                    <p>
+                        <strong>{{ t('manufacturer_dose') }}</strong>
+                        {{ product.dose_min }}–{{ product.dose_max }}
+                        {{ product.dose_unit }}
+                    </p>
+                {% else %}
+                    <p><strong>{{ t('dosage') }}</strong> {{ ui('not_confirmed_dose') }}</p>
+                {% endif %}
+
+                <p><strong>{{ t('dose_status') }}</strong>
+                    {{ product.dose_status | replace("_", " ") | title }}
+                </p>
+
+                {% if product.manufacturer_verification and product.manufacturer_verification.source_url %}
+                    <p>
+                        <strong>{{ t('manufacturer_reference') }}</strong>
+                        <a href="{{ product.manufacturer_verification.source_url }}"
+                           target="_blank" rel="noopener noreferrer">{{ t('view_product') }}</a>
+                    </p>
+                {% endif %}
+
+                {% if product.pack_options %}
+                    <p><strong>{{ t('pack_prices') }}</strong></p>
+                    <ul>
+                        {% for pack in product.pack_options %}
+                        <li>
+                            {{ pack.pack_size }} {{ pack.pack_unit }}
+                            —
+                            {% if pack.price_inr is not none %}
+                                ₹{{ "%.2f"|format(pack.price_inr) }}
+                                {% if pack.seller %} ({{ pack.seller }}){% endif %}
+                            {% else %}
+                                {{ ui('price_not_found') }}
+                            {% endif %}
+                            {% if pack.checked_on %}<span class="confidence-note"> — checked {{ pack.checked_on }}</span>{% endif %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>{{ ui('packs_unavailable') }}</p>
+                {% endif %}
+
+                {% if product.safety_note %}
+                    <p class="confidence-note">{{ product.safety_note }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <h3>{{ t('calculator_heading') }}</h3>
+            <p>
+                {{ ui('calculator_intro') }}
+            </p>
+
+            <form id="rice-calculator-form">
+                <input type="hidden" name="pest_name" value="{{ prediction }}">
+
+                <div class="calculator-grid">
+                    <div class="calculator-field">
+                        <label for="rice-product-id">{{ t('select_brand') }}</label>
+                        <select id="rice-product-id" name="product_id" required>
+                            <option value="">{{ t('choose_product') }}</option>
+                            {% for product in rice_product_info.brand_products %}
+                            <option value="{{ product.product_id }}">
+                                {{ product.brand_name }} — {{ product.active_ingredient }}
+                                {% if product.dose_min is not none and product.dose_max is not none %}
+                                    ({{ product.dose_min }}–{{ product.dose_max }} {{ product.dose_unit }})
+                                {% else %}
+                                    ({{ ui('not_confirmed_dose') }})
+                                {% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="calculator-field">
+                        <label for="rice-field-area">{{ t('field_area') }}</label>
+                        <input id="rice-field-area"
+                               type="number"
+                               name="field_area"
+                               min="0.01"
+                               step="0.01"
+                               placeholder="Example: 2.5"
+                               required>
+                    </div>
+
+                    <div class="calculator-field">
+                        <label for="rice-area-unit">{{ t('area_unit') }}</label>
+                        <select id="rice-area-unit" name="area_unit">
+                            <option value="acre">{{ t('acres') }}</option>
+                            <option value="hectare">{{ t('hectares') }}</option>
+                        </select>
+                    </div>
+
+                    <div class="calculator-field">
+                        <label for="rice-dose-choice">{{ t('dose_for_estimate') }}</label>
+                        <select id="rice-dose-choice" name="dose_choice">
+                            <option value="maximum" selected>{{ t('max_rate') }}</option>
+                            <option value="minimum">{{ t('min_rate') }}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="button calculator-submit" id="rice-calculate-button">
+                    {{ t('calculate') }}
+                </button>
+            </form>
+
+            <div id="rice-calculator-result"
+                 class="calculator-result"
+                 role="status"
+                 aria-live="polite"></div>
+
+            <p class="confidence-note">
+                {{ ui('price_disclaimer') }}
+            </p>
+
+        {% else %}
+            <div class="status warning">
+                {{ rice_product_info.brand_catalogue_message or
+                   ui('no_brand_products') }}
+            </div>
+        {% endif %}
+
+    </section>
+    {% endif %}
+
+
+    <!-- NAVIGATION AND PDF DOWNLOAD -->
+
+    <div class="actions">
+
+        <a href="{{ url_for('download_report', prediction_id=prediction_id) }}"
+           class="button">
+            {{ t('download_pdf') }}
+        </a>
+
+        <a href="{{ url_for('index') }}" class="button secondary">
+            {{ t('back_home') }}
+        </a>
+
+        <button type="button" class="button secondary" id="printButton">Print</button>
+
+    </div>
+
+</main>
+
+<footer>PlantCare AI | Smart Plant Health Monitoring System</footer>
+
+
+<script>
+(function () {
+    // Theme toggle (shares the key used on the other pages)
+    const root = document.documentElement;
+    const toggle = document.getElementById("theme-toggle");
+
+    function applyTheme(theme) {
+        root.setAttribute("data-theme", theme);
+        toggle.textContent = theme === "dark" ? "☀️" : "🌙";
+        toggle.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+        toggle.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+    }
+    applyTheme(root.getAttribute("data-theme") || "light");
+    toggle.addEventListener("click", function () {
+        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try { localStorage.setItem("pc-theme", next); } catch (e) {}
+    });
+
+    // Jump links, built from the cards that exist on this page
+    const jump = document.getElementById("jumpNav");
+    document.querySelectorAll("main section.card[id]").forEach(function (card) {
+        const heading = card.querySelector("h2");
+        if (!heading) return;
+        const link = document.createElement("a");
+        link.href = "#" + card.id;
+        link.textContent = heading.textContent.trim();
+        jump.appendChild(link);
+    });
+    if (jump.children.length > 1) jump.hidden = false;
+
+    document.getElementById("printButton").addEventListener("click", function () {
+        window.print();
+    });
+})();
+</script>
+
+<script>
+(function () {
+    const form = document.getElementById("rice-calculator-form");
+    if (!form) return;
+
+    // The server-side tr() helper is not available in the browser, so messages from
+    // the calculator are shown as received.
+    const tr = function (text) { return text == null ? "" : text; };
+
+    const resultBox = document.getElementById("rice-calculator-result");
+    const submitButton = document.getElementById("rice-calculate-button");
+
+    function addText(parent, tag, text, strong) {
+        const element = document.createElement(tag);
+        if (strong) {
+            const label = document.createElement("strong");
+            label.textContent = strong;
+            element.appendChild(label);
+            element.appendChild(document.createTextNode(text));
+        } else {
+            element.textContent = text;
+        }
+        parent.appendChild(element);
+        return element;
+    }
+
+    function showError(message) {
+        resultBox.replaceChildren();
+        resultBox.classList.add("error");
+        resultBox.style.display = "block";
+        addText(resultBox, "p", message);
+    }
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        resultBox.style.display = "none";
+        resultBox.classList.remove("error");
+        submitButton.disabled = true;
+        submitButton.textContent = "{{ t('calculating') }}";
+
+        try {
+            const response = await fetch("{{ url_for('rice_product_calculate') }}", {
+                method: "POST",
+                body: new FormData(form)
+            });
+            const payload = await response.json();
+
+            if (!response.ok || !payload.success) {
+                throw new Error(tr(payload.message || "Calculation could not be completed."));
+            }
+
+            const data = payload.result || {};
+            resultBox.replaceChildren();
+            resultBox.classList.remove("error");
+            resultBox.style.display = "block";
+
+            addText(resultBox, "h4", "{{ t('calculation_result') }}");
+
+            if (!data.calculation_available) {
+                addText(resultBox, "p", tr(data.message || "A verified brand-specific dose is not available."));
+                return;
+            }
+
+            addText(resultBox, "p",
+                `${data.brand_name || "Selected product"} — ${data.active_ingredient || ""} ${data.formulation || ""}`.trim());
+            if (data.dose_range) {
+                addText(resultBox, "p",
+                    `{{ t('published_dose') }} ${data.dose_range.minimum}–${data.dose_range.maximum} ${data.dose_range.unit}`);
+            }
+            if (data.required_quantity_range) {
+                addText(resultBox, "p",
+                    `{{ t('required_quantity') }} ${data.field_area} ${data.area_unit}: ${data.required_quantity_range.minimum}–${data.required_quantity_range.maximum} ${data.required_quantity_range.unit}`);
+            }
+            if (data.dose_source) {
+                const sourceLine = document.createElement("p");
+                const link = document.createElement("a");
+                link.href = data.dose_source;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = "{{ t('view_dose_reference') }}";
+                sourceLine.appendChild(link);
+                resultBox.appendChild(sourceLine);
+            }
+
+            if (data.pack_plan) {
+                addText(resultBox, "p",
+                    `{{ t('pack_estimate') }} (${data.dose_choice_for_pack_estimate} rate): ${data.quantity_for_pack_estimate} ${data.quantity_unit}`);
+                addText(resultBox, "p",
+                    `{{ t('total_cost') }} ₹${Number(data.estimated_cost_inr).toFixed(2)}`);
+                addText(resultBox, "p",
+                    `{{ t('total_purchased') }} ${data.pack_plan.purchased_quantity} ${data.pack_plan.quantity_unit}`);
+                addText(resultBox, "p",
+                    `{{ t('unused_quantity') }} ${data.pack_plan.unused_quantity} ${data.pack_plan.quantity_unit}`);
+
+                const packHeading = addText(resultBox, "p", "{{ t('suggested_packs') }}");
+                const packList = document.createElement("ul");
+                (data.pack_plan.packs || []).forEach(function (pack) {
+                    const item = document.createElement("li");
+                    item.textContent =
+                        `${pack.quantity} × ${pack.pack_size} ${pack.pack_unit} — ₹${Number(pack.line_total_inr).toFixed(2)}` +
+                        (pack.seller ? ` (${pack.seller})` : "");
+                    packList.appendChild(item);
+                });
+                resultBox.appendChild(packList);
+            } else {
+                addText(resultBox, "p",
+                    `{{ t('estimated_required') }} ${data.quantity_for_pack_estimate} ${data.quantity_unit}`);
+                addText(resultBox, "p",
+                    "Pack cost is unavailable because verified pack prices for this brand are not present in the database.");
+            }
+
+            if (tr(data.price_disclaimer)) {
+                addText(resultBox, "p", tr(data.price_disclaimer));
+            }
+            if (tr(data.safety_note)) {
+                addText(resultBox, "p", tr(data.safety_note));
+            }
+
+        } catch (error) {
+            showError(tr(error.message || "Unable to calculate. Please try again."));
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "{{ t('calculate') }}";
+        }
+    });
+})();
+</script>
+{% include 'chatbot_widget.html' %}
+</body>
+</html>
